@@ -163,6 +163,7 @@ import dev.maxxing.github.model.RepoInsightsData
 import dev.maxxing.github.model.RepoParentSummary
 import dev.maxxing.github.model.RepoSecurityOverview
 import dev.maxxing.github.model.RepoSummary
+import dev.maxxing.github.model.StarListSummary
 import dev.maxxing.github.model.resolveRepoCapabilities
 import dev.maxxing.github.model.resolveRepoWebUrl
 import dev.maxxing.github.model.TagRef
@@ -406,6 +407,10 @@ private fun RepoListPane(
     var trendingRepos by remember {
         mutableStateOf(container.repository.peekTrendingRepositories(null).orEmpty())
     }
+    var starLists by remember {
+        mutableStateOf(container.repository.peekViewerStarLists().orEmpty())
+    }
+    var selectedStarListId by remember { mutableStateOf<String?>(null) }
 
     var isLoading by remember { mutableStateOf(repos.isEmpty()) }
     var isRefreshing by remember { mutableStateOf(false) }
@@ -497,7 +502,12 @@ private fun RepoListPane(
                     if (cached != null) { repos = cached; isLoading = false } else { repos = emptyList(); isLoading = true }
                 }
                 RepoListTab.STARRED -> {
-                    val cached = container.repository.peekStarredRepositories()
+                    val activeListId = selectedStarListId
+                    val cached = if (activeListId == null) {
+                        container.repository.peekStarredRepositories()
+                    } else {
+                        container.repository.peekStarListRepositories(activeListId)
+                    }
                     if (cached != null) { repos = cached; isLoading = false } else { repos = emptyList(); isLoading = true }
                 }
                 RepoListTab.SEARCH -> when (targetSearchKind) {
@@ -534,17 +544,34 @@ private fun RepoListPane(
                         }
                     }
                     .onFailure { errorMsg = strings.errorMessage(it, strings.failedLoadRepos); isLoading = false; isRefreshing = false }
-                RepoListTab.STARRED -> container.repository.getStarredRepositories(forceRefresh = forceRefresh)
-                    .also { if (requestSeq != currentSeq || activeTab != targetTab) return@launch }
-                    .onSuccess {
-                        repos = it
-                        isLoading = false
-                        isRefreshing = false
-                        if (container.repository.peekViewerRepositories() == null) {
-                            scope.launch { container.repository.getViewerRepositories(forceRefresh = false) }
-                        }
+                RepoListTab.STARRED -> {
+                    val activeListId = selectedStarListId
+                    scope.launch {
+                        container.repository.getViewerStarLists(forceRefresh = forceRefresh)
+                            .onSuccess { lists ->
+                                starLists = lists
+                                if (selectedStarListId != null && lists.none { it.id == selectedStarListId }) {
+                                    selectedStarListId = null
+                                }
+                            }
                     }
-                    .onFailure { errorMsg = strings.errorMessage(it, strings.failedLoadStarredRepos); isLoading = false; isRefreshing = false }
+                    val result = if (activeListId == null) {
+                        container.repository.getStarredRepositories(forceRefresh = forceRefresh)
+                    } else {
+                        container.repository.getStarListRepositories(activeListId, forceRefresh = forceRefresh)
+                    }
+                    result
+                        .also { if (requestSeq != currentSeq || activeTab != targetTab || selectedStarListId != activeListId) return@launch }
+                        .onSuccess {
+                            repos = it
+                            isLoading = false
+                            isRefreshing = false
+                            if (container.repository.peekViewerRepositories() == null) {
+                                scope.launch { container.repository.getViewerRepositories(forceRefresh = false) }
+                            }
+                        }
+                        .onFailure { errorMsg = strings.errorMessage(it, strings.failedLoadStarredRepos); isLoading = false; isRefreshing = false }
+                }
                 RepoListTab.SEARCH -> when (targetSearchKind) {
                     GlobalSearchKind.REPOSITORIES -> container.repository.searchRepositories(trimmedQuery, forceRefresh = forceRefresh)
                         .also { if (requestSeq != currentSeq || activeTab != targetTab || searchKind != targetSearchKind) return@launch }
@@ -567,7 +594,7 @@ private fun RepoListPane(
         }
     }
 
-    LaunchedEffect(activeTab, searchKind, trendingLang) {
+    LaunchedEffect(activeTab, searchKind, trendingLang, selectedStarListId) {
         if (activeTab != RepoListTab.SEARCH) {
             loadRepos(forceRefresh = false, targetTab = activeTab)
         } else if (searchQuery.isNotBlank()) {
@@ -734,6 +761,35 @@ private fun RepoListPane(
                             }
                         }
                     }
+                    if (activeTab == RepoListTab.STARRED && starLists.isNotEmpty()) {
+                        Spacer(Modifier.height(8.dp))
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            item(key = "star_list_all") {
+                                FilterChip(
+                                    selected = selectedStarListId == null,
+                                    onClick = { selectedStarListId = null },
+                                    leadingIcon = {
+                                        Icon(MaxxingFilledIcons.Star, contentDescription = null, modifier = Modifier.size(14.dp))
+                                    },
+                                    label = { Text(strings.starListsAll) }
+                                )
+                            }
+                            items(starLists, key = { it.id }) { list ->
+                                FilterChip(
+                                    selected = selectedStarListId == list.id,
+                                    onClick = { selectedStarListId = list.id },
+                                    leadingIcon = {
+                                        Icon(
+                                            if (list.isPrivate) Lucide.Lock else Lucide.Folder,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(14.dp)
+                                        )
+                                    },
+                                    label = { Text("${list.name} (${list.itemCount})") }
+                                )
+                            }
+                        }
+                    }
                 }
             }
             if ((isLoading || isRefreshing) && hasCurrentItems) {
@@ -853,7 +909,11 @@ private fun RepoListPane(
                                     } else {
                                         strings.noSearchMatches(strings.searchKindLabel(searchKind), submittedSearchQuery)
                                     }
-                                    RepoListTab.STARRED -> strings.noStarredRepos
+                                    RepoListTab.STARRED -> if (selectedStarListId != null) {
+                                        strings.emptyStarList
+                                    } else {
+                                        strings.noStarredRepos
+                                    }
                                     RepoListTab.MINE -> strings.noReposFound
                                 },
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -940,11 +1000,31 @@ private fun RepoListPane(
                     }
 
                     else -> {
+                        val activeStarList = if (pageTab == RepoListTab.STARRED && selectedStarListId != null) {
+                            starLists.firstOrNull { it.id == selectedStarListId }
+                        } else null
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
+                            val listDesc = activeStarList?.description
+                            if (!listDesc.isNullOrBlank()) {
+                                item(key = "star_list_desc_${activeStarList.id}", contentType = "star_list_desc") {
+                                    Surface(
+                                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                                        shape = MaterialTheme.shapes.medium,
+                                        modifier = Modifier.fillMaxWidth()
+                                    ) {
+                                        Text(
+                                            text = listDesc,
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp)
+                                        )
+                                    }
+                                }
+                            }
                             items(
                                 items = pageRepos,
                                 key = { it.id },

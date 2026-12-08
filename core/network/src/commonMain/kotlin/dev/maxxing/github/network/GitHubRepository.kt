@@ -45,6 +45,7 @@ import dev.maxxing.github.model.RepoSecurityOverview
 import dev.maxxing.github.model.RepoSummary
 import dev.maxxing.github.model.ReviewEvent
 import dev.maxxing.github.model.SecurityAdvisorySummary
+import dev.maxxing.github.model.StarListSummary
 import dev.maxxing.github.model.TagRef
 import dev.maxxing.github.model.TreeEntry
 import dev.maxxing.github.model.UserProfile
@@ -543,6 +544,8 @@ class GitHubRepository(
     private val pullFilesCache = LruMemoryCache<IssuePullKey, List<PullFileChange>>(ttl = 60.seconds, maxEntries = 48)
     private val pullReviewSyncCache = LruMemoryCache<IssuePullKey, PullReviewSyncState>(ttl = 60.seconds, maxEntries = 48)
     private val viewerReposCache = LruMemoryCache<String, List<RepoSummary>>(ttl = 300.seconds, maxEntries = 4)
+    private val starListsCache = LruMemoryCache<String, List<StarListSummary>>(ttl = 300.seconds, maxEntries = 2)
+    private val starListReposCache = LruMemoryCache<String, List<RepoSummary>>(ttl = 180.seconds, maxEntries = 32)
     private val searchReposCache = LruMemoryCache<String, List<RepoSummary>>(ttl = 90.seconds, maxEntries = 16)
     private val repoDetailCache = LruMemoryCache<RepoKey, RepoDetail>(ttl = 120.seconds, maxEntries = 32)
     private val repoIssuesCache = LruMemoryCache<RepoIssuesKey, List<IssueOrPullSummary>>(ttl = 60.seconds, maxEntries = 48)
@@ -598,6 +601,8 @@ class GitHubRepository(
         pullFilesCache.clear()
         pullReviewSyncCache.clear()
         viewerReposCache.clear()
+        starListsCache.clear()
+        starListReposCache.clear()
         searchReposCache.clear()
         repoDetailCache.clear()
         repoIssuesCache.clear()
@@ -666,6 +671,11 @@ class GitHubRepository(
     fun peekViewerRepositories(): List<RepoSummary>? = viewerReposCache.peek("MY")
 
     fun peekStarredRepositories(): List<RepoSummary>? = viewerReposCache.peek("STARRED")
+
+    fun peekViewerStarLists(): List<StarListSummary>? = starListsCache.peek("VIEWER")
+
+    fun peekStarListRepositories(listId: String): List<RepoSummary>? =
+        starListReposCache.peek(listId.trim())
 
     fun peekSearchRepositories(query: String): List<RepoSummary>? = searchReposCache.peek(query.trim())
 
@@ -1231,6 +1241,38 @@ class GitHubRepository(
                 ProviderType.LOCAL -> emptyList()
             }
         }
+
+    suspend fun getViewerStarLists(forceRefresh: Boolean = false): Result<List<StarListSummary>> =
+        cachedFetch(
+            cache = starListsCache,
+            cacheKey = "VIEWER",
+            flightNamespace = "starLists",
+            forceRefresh = forceRefresh
+        ) {
+            when (activeProviderType()) {
+                ProviderType.GITHUB -> graphQlService.fetchViewerStarLists()
+                ProviderType.FORGEJO_GITEA, ProviderType.LOCAL -> emptyList()
+            }
+        }
+
+    suspend fun getStarListRepositories(
+        listId: String,
+        forceRefresh: Boolean = false
+    ): Result<List<RepoSummary>> {
+        val cleanId = listId.trim()
+        if (cleanId.isEmpty()) return Result.success(emptyList())
+        return cachedFetch(
+            cache = starListReposCache,
+            cacheKey = cleanId,
+            flightNamespace = "starListRepos",
+            forceRefresh = forceRefresh
+        ) {
+            when (activeProviderType()) {
+                ProviderType.GITHUB -> graphQlService.fetchStarListRepositories(cleanId)
+                ProviderType.FORGEJO_GITEA, ProviderType.LOCAL -> emptyList()
+            }
+        }
+    }
 
     suspend fun searchRepositories(query: String, forceRefresh: Boolean = false): Result<List<RepoSummary>> {
         val trimmed = query.trim()

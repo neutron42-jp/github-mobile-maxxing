@@ -29,6 +29,7 @@ import dev.maxxing.github.model.RepoDetail
 import dev.maxxing.github.model.RepoParentSummary
 import dev.maxxing.github.model.RepoSummary
 import dev.maxxing.github.model.ReviewEvent
+import dev.maxxing.github.model.StarListSummary
 import dev.maxxing.github.model.TimelineEvent
 import dev.maxxing.github.model.UserSummary
 import dev.maxxing.github.model.ViewerProfile
@@ -1178,6 +1179,155 @@ class GitHubGraphQlService(
         }
     }
 
+    suspend fun fetchViewerStarLists(): List<StarListSummary> {
+        val lists = mutableListOf<StarListSummary>()
+        val seenIds = mutableSetOf<String>()
+        val seenCursors = mutableSetOf<String>()
+
+        fun collectLists(listsObj: JsonObject?): String? {
+            listsObj?.arr("nodes").orEmpty().forEach { el ->
+                val obj = el as? JsonObject ?: return@forEach
+                val id = obj.str("id").orEmpty()
+                val name = obj.str("name").orEmpty()
+                if (id.isBlank() || name.isBlank() || !seenIds.add(id)) return@forEach
+                lists += StarListSummary(
+                    id = id,
+                    name = name,
+                    slug = obj.str("slug").orEmpty(),
+                    description = obj.str("description")?.takeIf { it.isNotBlank() },
+                    isPrivate = obj.bool("isPrivate") == true,
+                    itemCount = obj.obj("items")?.int("totalCount") ?: 0
+                )
+            }
+            val pageInfo = listsObj?.obj("pageInfo")
+            val hasNext = pageInfo?.bool("hasNextPage") == true
+            val endCursor = pageInfo?.str("endCursor")
+            return if (hasNext && !endCursor.isNullOrBlank()) endCursor else null
+        }
+
+        val firstData = execute(
+            """
+            query {
+              viewer {
+                lists(first: $STAR_LISTS_PAGE_SIZE) {
+                  pageInfo { hasNextPage endCursor }
+                  nodes {
+                    id
+                    name
+                    slug
+                    description
+                    isPrivate
+                    items { totalCount }
+                  }
+                }
+              }
+            }
+            """.trimIndent()
+        )
+        var nextCursor = collectLists(firstData.obj("viewer")?.obj("lists"))
+        var pagesFetched = 1
+        val nextPageQuery = """
+            query(${"$"}after: String!) {
+              viewer {
+                lists(first: $STAR_LISTS_PAGE_SIZE, after: ${"$"}after) {
+                  pageInfo { hasNextPage endCursor }
+                  nodes {
+                    id
+                    name
+                    slug
+                    description
+                    isPrivate
+                    items { totalCount }
+                  }
+                }
+              }
+            }
+        """.trimIndent()
+        while (nextCursor != null && pagesFetched < MAX_STAR_LISTS_PAGES) {
+            if (!seenCursors.add(nextCursor)) break
+            val pageData = executeJson(
+                query = nextPageQuery,
+                variables = buildJsonObject { put("after", nextCursor) }
+            )
+            nextCursor = collectLists(pageData.obj("viewer")?.obj("lists"))
+            pagesFetched++
+        }
+        return lists
+    }
+
+    suspend fun fetchStarListRepositories(listId: String): List<RepoSummary> {
+        val cleanId = listId.trim()
+        if (cleanId.isBlank()) return emptyList()
+
+        val repos = mutableListOf<RepoSummary>()
+        val seenKeys = mutableSetOf<String>()
+        val seenCursors = mutableSetOf<String>()
+
+        fun collectItems(itemsObj: JsonObject?): String? {
+            itemsObj?.arr("nodes").orEmpty().forEach { el ->
+                val obj = el as? JsonObject ?: return@forEach
+                if (obj.str("nameWithOwner").isNullOrBlank()) return@forEach
+                val repo = parseRepoSummary(obj, defaultViewerHasStarred = true)
+                val dedupeKey = repo.fullName.lowercase().ifBlank { repo.id }
+                if (seenKeys.add(dedupeKey)) {
+                    repos += repo
+                }
+            }
+            val pageInfo = itemsObj?.obj("pageInfo")
+            val hasNext = pageInfo?.bool("hasNextPage") == true
+            val endCursor = pageInfo?.str("endCursor")
+            return if (hasNext && !endCursor.isNullOrBlank()) endCursor else null
+        }
+
+        val firstQuery = """
+            query(${"$"}id: ID!) {
+              node(id: ${"$"}id) {
+                ... on UserList {
+                  items(first: $STAR_LISTS_PAGE_SIZE) {
+                    pageInfo { hasNextPage endCursor }
+                    nodes {
+                      ... on Repository { $REPO_LIST_CORE_FIELDS }
+                    }
+                  }
+                }
+              }
+            }
+        """.trimIndent()
+        val firstData = executeJson(
+            query = firstQuery,
+            variables = buildJsonObject { put("id", cleanId) }
+        )
+        var nextCursor = collectItems(firstData.obj("node")?.obj("items"))
+        var pagesFetched = 1
+        val nextPageQuery = """
+            query(${"$"}id: ID!, ${"$"}after: String!) {
+              node(id: ${"$"}id) {
+                ... on UserList {
+                  items(first: $STAR_LISTS_PAGE_SIZE, after: ${"$"}after) {
+                    pageInfo { hasNextPage endCursor }
+                    nodes {
+                      ... on Repository { $REPO_LIST_CORE_FIELDS }
+                    }
+                  }
+                }
+              }
+            }
+        """.trimIndent()
+        while (nextCursor != null && pagesFetched < MAX_STAR_LISTS_PAGES) {
+            if (!seenCursors.add(nextCursor)) break
+            val pageData = executeJson(
+                query = nextPageQuery,
+                variables = buildJsonObject {
+                    put("id", cleanId)
+                    put("after", nextCursor)
+                }
+            )
+            nextCursor = collectItems(pageData.obj("node")?.obj("items"))
+            pagesFetched++
+        }
+        return repos
+    }
+
     suspend fun searchRepositories(query: String): List<RepoSummary> {
         val data = execute(
             query = """
@@ -1747,6 +1897,8 @@ class GitHubGraphQlService(
 
     companion object {
         private const val MAX_REVIEW_FILES_PAGES = 30
+        internal const val STAR_LISTS_PAGE_SIZE = 100
+        internal const val MAX_STAR_LISTS_PAGES = 30
         private val TRIAGE_OR_HIGHER_PERMS = setOf("ADMIN", "MAINTAIN", "WRITE", "TRIAGE")
         private val WRITE_OR_HIGHER_PERMS = setOf("ADMIN", "MAINTAIN", "WRITE")
         private val VALID_REACTION_CONTENTS = setOf(

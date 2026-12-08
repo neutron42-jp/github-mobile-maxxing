@@ -12,6 +12,16 @@ data class RepoParentSummary(
 )
 
 @Serializable
+data class StarListSummary(
+    val id: String,
+    val name: String,
+    val slug: String = "",
+    val description: String? = null,
+    val isPrivate: Boolean = false,
+    val itemCount: Int = 0
+)
+
+@Serializable
 data class RepoSummary(
     val id: String,
     val name: String,

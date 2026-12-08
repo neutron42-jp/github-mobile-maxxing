@@ -325,6 +325,7 @@ editorCharCountOther	7301 文字
 editorLineCountOne	7301 行
 editorLineCountOther	7301 行
 editorMetricsLabel	zqa1 · zqb2
+emptyStarList	このリストにはまだリポジトリがありません。
 enableGitHubLinks	github.com リンクを有効化
 enableOsAlerts	OS 通知を有効化
 enableOsAlertsDesc	Android 通知（既読・完了アクション付き）および Linux notify-send を使用します。
@@ -376,6 +377,7 @@ failedLoadPulls	プルリクエストの読み込みに失敗しました
 failedLoadReleases	リリースの読み込みに失敗しました
 failedLoadRepos	リポジトリの読み込みに失敗しました
 failedLoadSecurity	セキュリティ情報の読み込みに失敗しました
+failedLoadStarLists	スターリストの読み込みに失敗しました
 failedLoadStargazers	スター一覧の読み込みに失敗しました
 failedLoadStarredRepos	スター済みリポジトリの読み込みに失敗しました
 failedLoadTrending	トレンドリポジトリの読み込みに失敗しました
@@ -1061,6 +1063,7 @@ signInWelcome	ようこそ、@zqa1 さん！
 signInWithGitHubButton	GitHub でサインイン
 signOut	サインアウト
 star	スター
+starListsAll	すべてのスター
 starred	スター済み
 starredGist	Gist にスターを付けました
 stars	スター
