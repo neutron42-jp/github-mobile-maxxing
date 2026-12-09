@@ -62,6 +62,7 @@ import dev.maxxing.github.model.TagRef
 import dev.maxxing.github.ui.components.ExpressiveStatusPill
 import dev.maxxing.github.ui.components.GitHubMarkdown
 import dev.maxxing.github.ui.components.MaxxingFullScreenEditorScaffold
+import dev.maxxing.github.app.AppContainer
 import dev.maxxing.github.ui.components.MaxxingLoadingState
 import dev.maxxing.github.ui.components.UserAvatar
 import dev.maxxing.github.ui.components.expressiveAnimateContentSize
@@ -76,6 +77,8 @@ internal fun RepoReleasesTabContent(
     isLoading: Boolean,
     errorMsg: String?,
     canCreateRelease: Boolean = true,
+    container: AppContainer? = null,
+    onMessage: (String) -> Unit = {},
     onRefresh: () -> Unit,
     onOpenCreateRelease: () -> Unit,
     onSelectTag: (TagRef) -> Unit
@@ -197,6 +200,8 @@ internal fun RepoReleasesTabContent(
                             ReleaseCard(
                                 release = release,
                                 isLatest = release.id == latestStableId,
+                                container = container,
+                                onMessage = onMessage,
                                 onSelectTag = {
                                     val matchingTag = tags.firstOrNull { it.name == release.tagName }
                                     onSelectTag(matchingTag ?: TagRef(name = release.tagName, commitSha = ""))
@@ -215,6 +220,8 @@ internal fun RepoReleasesTabContent(
 private fun ReleaseCard(
     release: ReleaseSummary,
     isLatest: Boolean,
+    container: AppContainer? = null,
+    onMessage: (String) -> Unit = {},
     onSelectTag: () -> Unit
 ) {
     val strings = appStrings()
@@ -339,7 +346,20 @@ private fun ReleaseCard(
                     Icon(Lucide.ChevronDown, contentDescription = null, modifier = Modifier.size(16.dp), tint = MaterialTheme.colorScheme.primary)
                 }
                 if (notesExpanded) {
-                    GitHubMarkdown(content = release.body, modifier = Modifier.fillMaxWidth())
+                    val notesTranslation = container?.let {
+                        rememberContentTranslationState(
+                            container = it,
+                            sourceText = release.body,
+                            onMessage = onMessage
+                        )
+                    }
+                    if (notesTranslation != null && notesTranslation.enabled) {
+                        TranslateToggleButton(state = notesTranslation)
+                    }
+                    GitHubMarkdown(
+                        content = notesTranslation?.displayText(release.body) ?: release.body,
+                        modifier = Modifier.fillMaxWidth()
+                    )
                 }
             }
 

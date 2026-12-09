@@ -45,6 +45,9 @@ class SessionManager(
     private val _updatePreferences = MutableStateFlow(UpdatePreferences())
     val updatePreferences: StateFlow<UpdatePreferences> = _updatePreferences.asStateFlow()
 
+    private val _translationPreferences = MutableStateFlow(TranslationPreferences())
+    val translationPreferences: StateFlow<TranslationPreferences> = _translationPreferences.asStateFlow()
+
     private val _pinnedRepos = MutableStateFlow<List<String>>(emptyList())
     val pinnedRepos: StateFlow<List<String>> = _pinnedRepos.asStateFlow()
 
@@ -57,6 +60,7 @@ class SessionManager(
             val themeDeferred = async { tokenStore.loadThemePreferences() }
             val notifDeferred = async { tokenStore.loadNotificationPreferences() }
             val updateDeferred = async { tokenStore.loadUpdatePreferences() }
+            val translationDeferred = async { tokenStore.loadTranslationPreferences() }
             val indexDeferred = async { tokenStore.loadAccountIndex() }
 
             val savedClientId = clientIdDeferred.await()
@@ -66,6 +70,7 @@ class SessionManager(
             _themePreferences.value = themeDeferred.await()
             _notificationPreferences.value = notifDeferred.await()
             _updatePreferences.value = updateDeferred.await()
+            _translationPreferences.value = translationDeferred.await()
 
             val index = indexDeferred.await()
             val loadedAccounts = mutableListOf<AuthSession>()
@@ -256,6 +261,11 @@ class SessionManager(
     suspend fun updateUpdatePreferences(prefs: UpdatePreferences) {
         _updatePreferences.value = prefs
         tokenStore.saveUpdatePreferences(prefs)
+    }
+
+    suspend fun updateTranslationPreferences(prefs: TranslationPreferences) {
+        _translationPreferences.value = prefs
+        tokenStore.saveTranslationPreferences(prefs)
     }
 
     suspend fun loadSeenNotificationMarkers(accountId: String? = _activeAccountId.value): Map<String, String> =

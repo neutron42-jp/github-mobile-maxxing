@@ -885,8 +885,17 @@ private fun IssuePullDetailPaneContent(
                                                 )
                                             }
                                             if (item.body.isNotBlank()) {
+                                                val bodyTranslation = rememberContentTranslationState(
+                                                    container = container,
+                                                    sourceText = item.body,
+                                                    onMessage = onMessage
+                                                )
                                                 Spacer(Modifier.height(12.dp))
-                                                GitHubMarkdown(item.body)
+                                                GitHubMarkdown(bodyTranslation.displayText(item.body))
+                                                if (bodyTranslation.enabled) {
+                                                    Spacer(Modifier.height(6.dp))
+                                                    TranslateToggleButton(state = bodyTranslation)
+                                                }
                                             }
                                             if (capabilities.supportsReactions || item.reactions.isNotEmpty()) {
                                                 Spacer(Modifier.height(10.dp))
@@ -919,6 +928,8 @@ private fun IssuePullDetailPaneContent(
                             ) { event ->
                                 TimelineItemCard(
                                     event = event,
+                                    container = container,
+                                    onMessage = onMessage,
                                     actionBusy = actionBusy,
                                     supportsReactions = capabilities.supportsReactions,
                                     onToggleReaction = { subjectId, content, reacted ->
@@ -2844,6 +2855,8 @@ private fun ReactionsBar(
 @Composable
 private fun TimelineItemCard(
     event: TimelineEvent,
+    container: AppContainer? = null,
+    onMessage: (String) -> Unit = {},
     actionBusy: Boolean = false,
     supportsReactions: Boolean = true,
     onToggleReaction: (subjectId: String, content: String, currentlyReacted: Boolean) -> Unit = { _, _, _ -> },
@@ -2905,7 +2918,18 @@ private fun TimelineItemCard(
                         )
                     }
                     Spacer(Modifier.height(10.dp))
-                    GitHubMarkdown(event.body)
+                    val commentTranslation = container?.let {
+                        rememberContentTranslationState(
+                            container = it,
+                            sourceText = event.body,
+                            onMessage = onMessage
+                        )
+                    }
+                    GitHubMarkdown(commentTranslation?.displayText(event.body) ?: event.body)
+                    if (commentTranslation != null && commentTranslation.enabled) {
+                        Spacer(Modifier.height(4.dp))
+                        TranslateToggleButton(state = commentTranslation)
+                    }
                     if (supportsReactions || event.reactions.isNotEmpty()) {
                         Spacer(Modifier.height(8.dp))
                         ReactionsBar(
@@ -2947,7 +2971,18 @@ private fun TimelineItemCard(
                     }
                     if (event.body.isNotBlank()) {
                         Spacer(Modifier.height(10.dp))
-                        GitHubMarkdown(event.body)
+                        val reviewTranslation = container?.let {
+                            rememberContentTranslationState(
+                                container = it,
+                                sourceText = event.body,
+                                onMessage = onMessage
+                            )
+                        }
+                        GitHubMarkdown(reviewTranslation?.displayText(event.body) ?: event.body)
+                        if (reviewTranslation != null && reviewTranslation.enabled) {
+                            Spacer(Modifier.height(4.dp))
+                            TranslateToggleButton(state = reviewTranslation)
+                        }
                     }
                 }
             }

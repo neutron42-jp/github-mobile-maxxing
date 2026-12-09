@@ -1042,6 +1042,7 @@ severityMedium	中
 share	共有
 shareEllipsis	共有...
 shareRepository	リポジトリを共有
+showOriginalAction	原文を表示
 signInClientIdDefaultSupporting	既定値は zqa1 です。変更する場合は、その OAuth App で Device Flow を有効にしてください。
 signInClientIdLabel	GitHub OAuth App クライアント ID
 signInCodeCopiedManual	コード zqa1 をコピーしました。ブラウザで zqb2 を開いてください。
@@ -1097,6 +1098,36 @@ timelineMergedInto	zqa1 zqb2 にマージしました
 timelineMergedIntoBase	zqa1ベースブランチにマージしました
 timelineReopened	zqa1再開しました
 timelineUnrecognized	zqa1 zqb2
+translateAction	翻訳
+translatedBadge	PLaMo で翻訳済み
+translatingAction	翻訳中...
+translationBackendGoogle	Google 翻訳（高速・DL不要）
+translationBackendLabel	推論バックエンド
+translationBackendLlamaCpp	llama.cpp サーバー
+translationBackendOllama	Ollama サーバー
+translationBackendOnDevice	端末内実行（PLaMo-3 0.8B）
+translationConnectionFailed	接続失敗: zqa1
+translationConnectionSuccess	接続成功: zqa1
+translationDeleteModel	モデルを削除
+translationDownloadingProgress	モデルをダウンロード中... zqa1
+translationEnableDesc	ローカルの PLaMo-3-Translate モデルで README・説明・Issue・コメント・Release を翻訳します。
+translationEnableTitle	ローカル翻訳を有効にする
+translationFailed	翻訳に失敗しました
+translationModelDeleted	端末内の翻訳モデルを削除しました。
+translationModelNameLabel	モデル名
+translationModelReady	PLaMo-3 0.8B 準備完了（zqa1）
+translationModelReadyToast	PLaMo-3 0.8B のダウンロードが完了し有効化しました！
+translationOneTapSetup	PLaMo-3 0.8B をダウンロードして有効化（約 547 MB）
+translationSaveSettings	翻訳設定を保存
+translationSavedMessage	翻訳設定を保存しました。
+translationSectionTitle	ローカル翻訳（PLaMo-Translate）
+translationServerUrlLabel	サーバー URL
+translationServerUrlPlaceholder	例: http://127.0.0.1:11434
+translationTargetLangEn	英語
+translationTargetLangJa	日本語
+translationTargetLangLabel	翻訳先言語
+translationTestConnection	接続テスト
+translationTestingConnection	テスト中...
 trendingAll	すべての言語
 tryAgain	もう一度試す
 unfollowedUser	@zqa1 のフォローを解除しました

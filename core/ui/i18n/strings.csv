@@ -1146,3 +1146,35 @@ localWipTitle,,WIP,開発中 (WIP),开发中,開發中
 localWipBody,,Local repository management is work in progress and will be available in a future update.,ローカルリポジトリ管理は現在開発中（WIP）です。今後のアップデートで対応予定です。,本地仓库管理仍在开发中，将在后续版本提供。,本地倉庫管理仍在開發中，將在後續版本提供。
 providerUnsupportedFeature,String,{0} is not available for this provider.,{0} はこのプロバイダーでは利用できません。,{0} 在此服务提供方不可用。,{0} 在此服務提供方不可用。
 featureRepoInsightsNotice,,Detailed contributor and commit graphs require GitHub; language breakdown is shown below.,コントリビューター・コミット推移の詳細は GitHub のみ対応しています（言語内訳のみ表示）。,详细的贡献者与提交图表需要 GitHub；语言分布显示在下方。,詳細的貢獻者與提交圖表需要 GitHub；語言分佈顯示在下方。
+# Local Translation (PLaMo-Translate)
+translationSectionTitle,,Local Translation (PLaMo-Translate),ローカル翻訳（PLaMo-Translate）,本地翻译（PLaMo-Translate）,本地翻譯（PLaMo-Translate）
+translationEnableTitle,,Enable local translation,ローカル翻訳を有効にする,启用本地翻译,啟用本地翻譯
+translationEnableDesc,,"Translate READMEs, descriptions, issues, comments, and releases using a local PLaMo-3-Translate model.",ローカルの PLaMo-3-Translate モデルで README・説明・Issue・コメント・Release を翻訳します。,使用本地 PLaMo-3-Translate 模型翻译 README、简介、Issue、评论和 Release。,使用本地 PLaMo-3-Translate 模型翻譯 README、簡介、Issue、留言與 Release。
+translationBackendLabel,,Inference backend,推論バックエンド,推理后端,推理後端
+translationBackendOnDevice,,On-device (PLaMo-3 0.8B),端末内実行（PLaMo-3 0.8B）,端侧本地运行（PLaMo-3 0.8B）,裝置端執行（PLaMo-3 0.8B）
+translationBackendGoogle,,Google Translate (Fast),Google 翻訳（高速・DL不要）,Google 翻译（快速・免下载）,Google 翻譯（快速・免下載）
+translationBackendOllama,,Ollama API,Ollama サーバー,Ollama 接口,Ollama 介面
+translationBackendLlamaCpp,,llama.cpp server,llama.cpp サーバー,llama.cpp 服务器,llama.cpp 伺服器
+translationOneTapSetup,,Download & Enable PLaMo-3 0.8B (~547 MB),PLaMo-3 0.8B をダウンロードして有効化（約 547 MB）,下载并启用 PLaMo-3 0.8B（约 547 MB）,下載並啟用 PLaMo-3 0.8B（約 547 MB）
+translationDownloadingProgress,String,Downloading model... {0},モデルをダウンロード中... {0},正在下载模型... {0},正在下載模型... {0}
+translationModelReady,String,PLaMo-3 0.8B ready ({0}),PLaMo-3 0.8B 準備完了（{0}）,PLaMo-3 0.8B 已就绪（{0}）,PLaMo-3 0.8B 已就緒（{0}）
+translationDeleteModel,,Delete model,モデルを削除,删除模型,刪除模型
+translationModelDeleted,,Deleted on-device translation model.,端末内の翻訳モデルを削除しました。,已删除本地翻译模型。,已刪除裝置端翻譯模型。
+translationModelReadyToast,,PLaMo-3 0.8B downloaded and enabled!,PLaMo-3 0.8B のダウンロードが完了し有効化しました！,PLaMo-3 0.8B 已下载并启用！,PLaMo-3 0.8B 已下載並啟用！
+translationServerUrlLabel,,Server URL,サーバー URL,服务器 URL,伺服器 URL
+translationServerUrlPlaceholder,,e.g. http://127.0.0.1:11434,例: http://127.0.0.1:11434,例如 http://127.0.0.1:11434,例如 http://127.0.0.1:11434
+translationModelNameLabel,,Model name,モデル名,模型名称,模型名稱
+translationTargetLangLabel,,Target language,翻訳先言語,目标语言,目標語言
+translationTargetLangJa,,Japanese,日本語,日语,日語
+translationTargetLangEn,,English,英語,英语,英語
+translationSaveSettings,,Save translation settings,翻訳設定を保存,保存翻译设置,儲存翻譯設定
+translationSavedMessage,,Translation settings saved.,翻訳設定を保存しました。,已保存翻译设置。,已儲存翻譯設定。
+translationTestConnection,,Test connection,接続テスト,测试连接,測試連線
+translationTestingConnection,,Testing...,テスト中...,测试中...,測試中...
+translationConnectionSuccess,String,Connected: {0},接続成功: {0},连接成功: {0},連線成功: {0}
+translationConnectionFailed,String,Connection failed: {0},接続失敗: {0},连接失败: {0},連線失敗: {0}
+translateAction,,Translate,翻訳,翻译,翻譯
+translatingAction,,Translating...,翻訳中...,翻译中...,翻譯中...
+showOriginalAction,,Show original,原文を表示,显示原文,顯示原文
+translatedBadge,,Translated with PLaMo,PLaMo で翻訳済み,由 PLaMo 翻译,由 PLaMo 翻譯
+translationFailed,,Failed to translate content,翻訳に失敗しました,翻译失败,翻譯失敗

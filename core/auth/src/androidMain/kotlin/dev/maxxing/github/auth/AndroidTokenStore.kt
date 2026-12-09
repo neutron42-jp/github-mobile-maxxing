@@ -187,6 +187,16 @@ private class AndroidKeystoreTokenStore(
             .getOrDefault(UpdatePreferences())
     }
 
+    override suspend fun saveTranslationPreferences(prefs: TranslationPreferences) {
+        this.prefs.edit().putString(KEY_TRANSLATION_PREFS, json.encodeToString(prefs)).apply()
+    }
+
+    override suspend fun loadTranslationPreferences(): TranslationPreferences {
+        val raw = prefs.getString(KEY_TRANSLATION_PREFS, null) ?: return TranslationPreferences()
+        return runCatching { json.decodeFromString<TranslationPreferences>(raw) }
+            .getOrDefault(TranslationPreferences())
+    }
+
     override suspend fun saveSeenNotificationMarkers(markers: Map<String, String>) {
         prefs.edit().putString(KEY_SEEN_NOTIFS, json.encodeToString(markers)).apply()
     }
@@ -236,6 +246,7 @@ private class AndroidKeystoreTokenStore(
         private const val KEY_THEME_PREFS = "theme_prefs"
         private const val KEY_NOTIF_PREFS = "notif_prefs"
         private const val KEY_UPDATE_PREFS = "update_prefs"
+        private const val KEY_TRANSLATION_PREFS = "translation_prefs"
         private const val KEY_SEEN_NOTIFS = "seen_notifs"
         private const val KEY_PINNED_REPOS = "pinned_repos"
     }

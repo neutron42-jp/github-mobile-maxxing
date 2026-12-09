@@ -68,6 +68,7 @@ import dev.maxxing.github.model.DiscussionSummary
 import dev.maxxing.github.model.RepoSecurityOverview
 import dev.maxxing.github.model.SecurityAdvisorySummary
 import dev.maxxing.github.ui.components.ExpressiveStatusPill
+import dev.maxxing.github.app.AppContainer
 import dev.maxxing.github.ui.components.GitHubMarkdown
 import dev.maxxing.github.ui.components.MaxxingFullScreenEditorScaffold
 import dev.maxxing.github.ui.components.MaxxingLoadingState
@@ -315,6 +316,8 @@ internal fun DiscussionDetailView(
     errorMsg: String?,
     commentError: String? = null,
     canParticipate: Boolean = true,
+    container: AppContainer? = null,
+    onMessage: (String) -> Unit = {},
     onBack: () -> Unit,
     onRefresh: () -> Unit,
     onToggleUpvote: (DiscussionSummary) -> Unit,
@@ -408,7 +411,20 @@ internal fun DiscussionDetailView(
                                 }
                                 if (summary.body.isNotBlank()) {
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-                                    GitHubMarkdown(content = summary.body, modifier = Modifier.fillMaxWidth())
+                                    val bodyTranslation = container?.let {
+                                        rememberContentTranslationState(
+                                            container = it,
+                                            sourceText = summary.body,
+                                            onMessage = onMessage
+                                        )
+                                    }
+                                    GitHubMarkdown(
+                                        content = bodyTranslation?.displayText(summary.body) ?: summary.body,
+                                        modifier = Modifier.fillMaxWidth()
+                                    )
+                                    if (bodyTranslation != null && bodyTranslation.enabled) {
+                                        TranslateToggleButton(state = bodyTranslation)
+                                    }
                                 }
                             }
                         }
@@ -459,7 +475,20 @@ internal fun DiscussionDetailView(
                                         }
                                     }
                                 }
-                                GitHubMarkdown(content = comment.body, modifier = Modifier.fillMaxWidth())
+                                val commentTranslation = container?.let {
+                                    rememberContentTranslationState(
+                                        container = it,
+                                        sourceText = comment.body,
+                                        onMessage = onMessage
+                                    )
+                                }
+                                GitHubMarkdown(
+                                    content = commentTranslation?.displayText(comment.body) ?: comment.body,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                                if (commentTranslation != null && commentTranslation.enabled) {
+                                    TranslateToggleButton(state = commentTranslation)
+                                }
                                 if (comment.replies.isNotEmpty()) {
                                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                                     Column(

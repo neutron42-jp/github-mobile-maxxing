@@ -2783,8 +2783,14 @@ fun RepoDetailScreen(
 
                 val renderDirectoryContent: @Composable (dirPath: String, dirEntries: List<TreeEntry>, interactive: Boolean) -> Unit =
                     { dirPath, dirEntries, interactive ->
+                        val rawReadme = if (dirPath.isBlank()) readme.orEmpty() else ""
+                        val readmeTranslation = rememberContentTranslationState(
+                            container = container,
+                            sourceText = rawReadme,
+                            onMessage = onMessage
+                        )
                         val readmeSections = rememberNormalizedMarkdownSections(
-                            content = if (dirPath.isBlank()) readme.orEmpty() else "",
+                            content = readmeTranslation.displayText(rawReadme),
                             repoOwner = repo.owner,
                             repoName = repo.name,
                             branchRef = currentRef,
@@ -2914,12 +2920,20 @@ fun RepoDetailScreen(
 
                             if (readmeSections.isNotEmpty() && dirPath.isBlank()) {
                                 item(key = "readme_header_$dirPath", contentType = "readme_header") {
-                                    Text(
-                                        text = "README.md",
-                                        style = MaterialTheme.typography.labelLarge,
-                                        color = MaterialTheme.colorScheme.primary,
-                                        modifier = Modifier.padding(top = 12.dp, start = 4.dp, bottom = 2.dp)
-                                    )
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(top = 12.dp, start = 4.dp, bottom = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.SpaceBetween
+                                    ) {
+                                        Text(
+                                            text = "README.md",
+                                            style = MaterialTheme.typography.labelLarge,
+                                            color = MaterialTheme.colorScheme.primary
+                                        )
+                                        TranslateToggleButton(state = readmeTranslation)
+                                    }
                                 }
                                 itemsIndexed(
                                     items = readmeSections,
@@ -3287,6 +3301,8 @@ fun RepoDetailScreen(
                     isLoading = releasesLoading || (!isPageActive && releases == null && releasesError == null),
                     errorMsg = releasesError,
                     canCreateRelease = capabilities.canPush,
+                    container = container,
+                    onMessage = onMessage,
                     onRefresh = { loadReleases(forceRefresh = true) },
                     onOpenCreateRelease = {
                         createReleaseError = null
@@ -3366,6 +3382,8 @@ fun RepoDetailScreen(
                             errorMsg = discussionDetailError,
                             commentError = discussionCommentError,
                             canParticipate = capabilities.canCommentOrCreateDiscussion,
+                            container = container,
+                            onMessage = onMessage,
                             onBack = {
                                 openedDiscussionNumber = null
                                 discussionDetail = null

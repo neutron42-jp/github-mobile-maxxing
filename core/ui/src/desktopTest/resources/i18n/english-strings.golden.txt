@@ -1042,6 +1042,7 @@ severityMedium	MEDIUM
 share	Share
 shareEllipsis	Share...
 shareRepository	Share repository
+showOriginalAction	Show original
 signInClientIdDefaultSupporting	Defaults to zqa1. Enable Device Flow if overriding.
 signInClientIdLabel	GitHub OAuth App Client ID
 signInCodeCopiedManual	Code zqa1 copied. Open zqb2 in your browser.
@@ -1097,6 +1098,36 @@ timelineMergedInto	zqa1 merged into zqb2
 timelineMergedIntoBase	zqa1 merged into base
 timelineReopened	zqa1 reopened this
 timelineUnrecognized	zqa1 zqb2
+translateAction	Translate
+translatedBadge	Translated with PLaMo
+translatingAction	Translating...
+translationBackendGoogle	Google Translate (Fast)
+translationBackendLabel	Inference backend
+translationBackendLlamaCpp	llama.cpp server
+translationBackendOllama	Ollama API
+translationBackendOnDevice	On-device (PLaMo-3 0.8B)
+translationConnectionFailed	Connection failed: zqa1
+translationConnectionSuccess	Connected: zqa1
+translationDeleteModel	Delete model
+translationDownloadingProgress	Downloading model... zqa1
+translationEnableDesc	Translate READMEs, descriptions, issues, comments, and releases using a local PLaMo-3-Translate model.
+translationEnableTitle	Enable local translation
+translationFailed	Failed to translate content
+translationModelDeleted	Deleted on-device translation model.
+translationModelNameLabel	Model name
+translationModelReady	PLaMo-3 0.8B ready (zqa1)
+translationModelReadyToast	PLaMo-3 0.8B downloaded and enabled!
+translationOneTapSetup	Download & Enable PLaMo-3 0.8B (~547 MB)
+translationSaveSettings	Save translation settings
+translationSavedMessage	Translation settings saved.
+translationSectionTitle	Local Translation (PLaMo-Translate)
+translationServerUrlLabel	Server URL
+translationServerUrlPlaceholder	e.g. http://127.0.0.1:11434
+translationTargetLangEn	English
+translationTargetLangJa	Japanese
+translationTargetLangLabel	Target language
+translationTestConnection	Test connection
+translationTestingConnection	Testing...
 trendingAll	Trending All
 tryAgain	Try again
 unfollowedUser	Unfollowed @zqa1

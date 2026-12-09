@@ -19,3 +19,6 @@
 }
 -keep class dev.maxxing.github.app.notifications.NotificationSyncWorker { *; }
 -keep class dev.maxxing.github.app.notifications.NotificationActionReceiver { *; }
+
+# Llamatik JNI
+-keep class com.llamatik.** { *; }
