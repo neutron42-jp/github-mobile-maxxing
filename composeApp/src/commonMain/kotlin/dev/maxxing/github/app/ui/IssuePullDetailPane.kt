@@ -1,5 +1,7 @@
 package dev.maxxing.github.app.ui
 
+import androidx.compose.foundation.shape.CircleShape
+
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
@@ -1300,27 +1302,124 @@ private fun IssuePullDetailPaneContent(
                     hasConflicts = isPullConflicting(item.mergeable, item.mergeStateStatus)
                 )
 
-                // MD3E Floating Action Toolbar at bottom
-                IssuePullFloatingToolbar(
-                    isPr = isPr,
-                    state = item.state,
-                    primaryAction = primaryAction,
-                    canCloseOrReopen = item.viewerCanCloseOrReopen,
-                    selectedMergeMethod = selectedMergeMethod,
-                    allowedMergeMethods = allowedMergeMethods,
-                    actionBusy = actionBusy,
-                    onCommentClick = { showCommentDialog = true },
-                    onReviewClick = { showReviewDialog = true },
-                    onSelectMergeMethod = { selectedMergeMethod = it },
-                    onMergeClick = { pendingMergeConfirmMethod = it },
-                    onConflictingClick = { onMessage(strings.issueMergeBlockedConflicts) },
-                    onReadyForReviewClick = toggleDraft,
-                    onStateToggleClick = { pendingStateConfirmOpen = it },
+                // Contextual 3-slot bottom dock: [←] [Comment] [Close/Reopen] (+ compact PR bar when open PR)
+                Column(
                     modifier = Modifier
                         .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
                         .navigationBarsPadding()
-                        .padding(horizontal = 4.dp, vertical = 16.dp)
-                )
+                        .padding(horizontal = 16.dp, vertical = 12.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    if (isPr && item.state == IssueOrPullState.OPEN) {
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            tonalElevation = 3.dp,
+                            shadowElevation = 3.dp
+                        ) {
+                            Row(
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                                verticalAlignment = Alignment.CenterVertically
+                            ) {
+                                FilledTonalButton(
+                                    onClick = { showReviewDialog = true },
+                                    enabled = !actionBusy,
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                ) {
+                                    Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(15.dp))
+                                    Spacer(Modifier.width(5.dp))
+                                    Text(strings.issueReviewAction, maxLines = 1, softWrap = false)
+                                }
+                                when (primaryAction) {
+                                    PrPrimaryAction.MERGE -> {
+                                        val validMethods = allowedMergeMethods.ifEmpty { MergeMethod.entries }
+                                        val mergeOptions = remember(strings, validMethods) {
+                                            validMethods.map {
+                                                SplitActionOption(
+                                                    value = it,
+                                                    label = strings.mergeMethodLabel(it),
+                                                    icon = Lucide.GitMerge,
+                                                    buttonLabel = strings.mergeMethodShortLabel(it)
+                                                )
+                                            }
+                                        }
+                                        MaxxingSplitActionButton(
+                                            selectedOption = mergeOptions.firstOrNull { it.value == selectedMergeMethod } ?: mergeOptions.first(),
+                                            options = mergeOptions,
+                                            enabled = !actionBusy,
+                                            colors = MaxxingFloatingToolbarDefaults.vibrantButtonColors(),
+                                            onSelectOption = { selectedMergeMethod = it },
+                                            onPrimaryClick = { pendingMergeConfirmMethod = it }
+                                        )
+                                    }
+                                    PrPrimaryAction.CONFLICTING -> {
+                                        FilledTonalButton(
+                                            onClick = { onMessage(strings.issueMergeBlockedConflicts) },
+                                            enabled = !actionBusy,
+                                            colors = ButtonDefaults.filledTonalButtonColors(
+                                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                            ),
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        ) {
+                                            Icon(Lucide.ShieldAlert, contentDescription = null, modifier = Modifier.size(15.dp))
+                                            Spacer(Modifier.width(5.dp))
+                                            Text(strings.issueConflictingAction, maxLines = 1, softWrap = false)
+                                        }
+                                    }
+                                    PrPrimaryAction.MARK_READY -> {
+                                        Button(
+                                            onClick = toggleDraft,
+                                            enabled = !actionBusy,
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                                        ) {
+                                            Icon(Lucide.GitPullRequest, contentDescription = null, modifier = Modifier.size(15.dp))
+                                            Spacer(Modifier.width(5.dp))
+                                            Text(strings.issueReadyForReview, maxLines = 1, softWrap = false)
+                                        }
+                                    }
+                                    PrPrimaryAction.NONE -> Unit
+                                }
+                            }
+                        }
+                    }
+
+                    val canToggleState = item.state != IssueOrPullState.MERGED && item.viewerCanCloseOrReopen
+                    val willOpen = item.state == IssueOrPullState.CLOSED
+                    MaxxingDockThreeSlotBar(
+                        onBack = onBack,
+                        backEnabled = showBackButton,
+                        centerContent = {
+                            MaxxingDockPillButton(
+                                label = strings.reviewCommentLabel,
+                                leadingIcon = Lucide.MessageSquarePlus,
+                                enabled = !actionBusy,
+                                onClick = { showCommentDialog = true }
+                            )
+                        },
+                        rightContent = {
+                            MaxxingDockCircleButton(
+                                icon = if (willOpen) Lucide.CircleDot else Lucide.X,
+                                contentDescription = if (willOpen) strings.issueReopenAction else strings.issueCloseAction,
+                                enabled = canToggleState && !actionBusy,
+                                containerColor = if (canToggleState && !willOpen) {
+                                    MaterialTheme.colorScheme.errorContainer
+                                } else {
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
+                                },
+                                contentColor = if (canToggleState && !willOpen) {
+                                    MaterialTheme.colorScheme.onErrorContainer
+                                } else {
+                                    MaterialTheme.colorScheme.onSurface
+                                },
+                                onClick = { pendingStateConfirmOpen = willOpen }
+                            )
+                        }
+                    )
+                }
 
                 pendingStateConfirmOpen?.let { willOpen ->
                     AlertDialog(

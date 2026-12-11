@@ -104,18 +104,17 @@ internal fun RepoDiscussionsTabContent(
                 modifier = Modifier.weight(1f)
             )
             if (canParticipate && categories.isNotEmpty() && !data?.repositoryId.isNullOrBlank()) {
-                OutlinedButton(
-                    onClick = onOpenCreateDiscussion,
-                    contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
-                ) {
-                    Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(15.dp))
-                    Spacer(Modifier.width(4.dp))
-                    Text(appStrings().newAction, maxLines = 1, softWrap = false)
-                }
+                MaxxingHeaderActionButton(
+                    label = appStrings().newAction,
+                    icon = Lucide.Plus,
+                    onClick = onOpenCreateDiscussion
+                )
             }
-            IconButton(onClick = onRefresh) {
-                Icon(Lucide.RefreshCw, contentDescription = appStrings().refreshDiscussionsDesc)
-            }
+            MaxxingHeaderIconButton(
+                icon = Lucide.RefreshCw,
+                contentDescription = appStrings().refreshDiscussionsDesc,
+                onClick = onRefresh
+            )
         }
 
         if (categories.isNotEmpty()) {
@@ -168,29 +167,11 @@ internal fun RepoDiscussionsTabContent(
                     }
                 }
                 discussions.isNullOrEmpty() -> {
-                    Column(
-                        modifier = Modifier.fillMaxSize().padding(32.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Icon(
-                            Lucide.MessageSquare,
-                            contentDescription = null,
-                            modifier = Modifier.size(44.dp),
-                            tint = MaterialTheme.colorScheme.primary
-                        )
-                        Spacer(Modifier.height(10.dp))
-                        Text(
-                            text = if (categories.isEmpty()) appStrings().discussionsDisabledOrEmpty else appStrings().discussionsEmpty,
-                            style = MaterialTheme.typography.titleMedium
-                        )
-                        Spacer(Modifier.height(6.dp))
-                        Text(
-                            text = appStrings().discussionsHint,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
+                    MaxxingCenteredEmptyState(
+                        icon = Lucide.MessageSquare,
+                        title = if (categories.isEmpty()) appStrings().discussionsDisabledOrEmpty else appStrings().discussionsEmpty,
+                        subtitle = appStrings().discussionsHint
+                    )
                 }
                 else -> {
                     LazyColumn(
