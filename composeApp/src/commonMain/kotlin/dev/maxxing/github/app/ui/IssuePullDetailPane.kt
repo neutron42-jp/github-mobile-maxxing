@@ -1320,7 +1320,7 @@ private fun IssuePullDetailPaneContent(
                             shadowElevation = 3.dp
                         ) {
                             Row(
-                                modifier = Modifier.padding(6.dp),
+                                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
                                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
