@@ -3,6 +3,8 @@ package dev.maxxing.github.app
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -422,6 +424,18 @@ private fun MainAuthenticatedShell(
     var lastAccountKey by remember { mutableStateOf(resolvedActiveId) }
 
     var exitingTab by remember { mutableStateOf<ShellDestination?>(null) }
+    val tabEnterProgress = remember { Animatable(1f) }
+    LaunchedEffect(navState.currentDestination) {
+        if (navState.currentDestination != ShellDestination.HOME) {
+            tabEnterProgress.snapTo(0f)
+            tabEnterProgress.animateTo(
+                targetValue = 1f,
+                animationSpec = spring(dampingRatio = 0.86f, stiffness = 420f)
+            )
+        } else {
+            tabEnterProgress.snapTo(1f)
+        }
+    }
     var exitingTabVisual by remember { mutableStateOf(PredictiveBackVisualState()) }
     var exitingTabTouchYDeltaPx by remember { mutableFloatStateOf(0f) }
     var exitingTabWasTransforming by remember { mutableStateOf(false) }
@@ -562,49 +576,7 @@ private fun MainAuthenticatedShell(
         )
     }
 
-    NavigationSuiteScaffold(
-        containerColor = MaterialTheme.colorScheme.surface,
-        navigationSuiteItems = {
-            AppDestination.entries.forEach { dest ->
-                val destLabel = dest.label(strings)
-                item(
-                    icon = {
-                        if (dest == AppDestination.INBOX && unreadCount > 0) {
-                            BadgedBox(
-                                badge = {
-                                    Badge {
-                                        Text(if (unreadCount > 99) "99+" else unreadCount.toString())
-                                    }
-                                }
-                            ) {
-                                Icon(dest.icon, contentDescription = destLabel)
-                            }
-                        } else {
-                            Icon(dest.icon, contentDescription = destLabel)
-                        }
-                    },
-                    label = {
-                        Text(
-                            text = destLabel,
-                            maxLines = 1,
-                            softWrap = false,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    selected = !navState.hasOverlay && navState.currentDestination == dest.shell,
-                    onClick = {
-                        exitingTab = null
-                        val wasSameActiveTab = !navState.hasOverlay && navState.currentDestination == dest.shell
-                        navState = navState.selectBottomDestination(dest.shell)
-                        if (wasSameActiveTab) {
-                            tabResetEpochs = tabResetEpochs + (dest.shell to ((tabResetEpochs[dest.shell] ?: 0) + 1))
-                        }
-                    }
-                )
-            }
-        }
-    ) {
-        Scaffold(
+    Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
             snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -677,18 +649,32 @@ private fun MainAuthenticatedShell(
                                 val isReturningHome = !isHomeTab && tabBackState.isTransforming
                                 when {
                                     isExitingTab -> {
-                                        applyPredictiveBackExit(
-                                            visual = exitingTabVisual,
-                                            exitProgress = tabExitAnim.value,
-                                            isTransforming = exitingTabWasTransforming,
-                                            touchYDeltaPx = exitingTabTouchYDeltaPx
-                                        )
+                                        if (exitingTabWasTransforming) {
+                                            applyPredictiveBackExit(
+                                                visual = exitingTabVisual,
+                                                exitProgress = tabExitAnim.value,
+                                                isTransforming = true,
+                                                touchYDeltaPx = exitingTabTouchYDeltaPx
+                                            )
+                                        } else {
+                                            val p = tabExitAnim.value
+                                            resetPredictiveBackTransform(targetAlpha = (1f - p).coerceIn(0f, 1f))
+                                            translationX = size.width * 0.32f * p
+                                            scaleX = 1f - 0.03f * p
+                                            scaleY = 1f - 0.03f * p
+                                        }
                                     }
                                     isCurrentTab && exitingTab != null -> {
-                                        applyPredictiveBackBackground(
-                                            visual = exitingTabVisual,
-                                            exitProgress = tabExitAnim.value
-                                        )
+                                        if (exitingTabWasTransforming) {
+                                            applyPredictiveBackBackground(
+                                                visual = exitingTabVisual,
+                                                exitProgress = tabExitAnim.value
+                                            )
+                                        } else {
+                                            val p = tabExitAnim.value
+                                            resetPredictiveBackTransform(targetAlpha = (0.65f + 0.35f * p).coerceIn(0f, 1f))
+                                            translationX = -size.width * 0.14f * (1f - p)
+                                        }
                                     }
                                     isCurrentTab && isReturningHome -> {
                                         applyPredictiveBackForeground(
@@ -696,6 +682,11 @@ private fun MainAuthenticatedShell(
                                             isTransforming = true,
                                             touchYDeltaPx = tabBackState.touchYDeltaPx
                                         )
+                                    }
+                                    isCurrentTab && !isHomeTab && tabEnterProgress.value < 0.999f -> {
+                                        val p = tabEnterProgress.value
+                                        resetPredictiveBackTransform(targetAlpha = (0.35f + 0.65f * p).coerceIn(0f, 1f))
+                                        translationX = size.width * (1f - p) * 0.28f
                                     }
                                     isCurrentTab -> {
                                         resetPredictiveBackTransform(targetAlpha = 1f)
@@ -705,6 +696,11 @@ private fun MainAuthenticatedShell(
                                             visual = tabBackState.visual,
                                             exitProgress = 0f
                                         )
+                                    }
+                                    isHomeCandidate && tabEnterProgress.value < 0.999f -> {
+                                        val p = tabEnterProgress.value
+                                        resetPredictiveBackTransform(targetAlpha = (1f - 0.35f * p).coerceIn(0f, 1f))
+                                        translationX = -size.width * p * 0.14f
                                     }
                                     else -> {
                                         resetPredictiveBackTransform(targetAlpha = 0f)
@@ -727,6 +723,16 @@ private fun MainAuthenticatedShell(
                             modifier = tabModifier
                         ) {
                             key(dest, resolvedActiveId ?: "_", tabResetEpochs[dest] ?: 0) {
+                                val navigateBackToHome: () -> Unit = {
+                                    val outgoing = navState.currentDestination
+                                    if (outgoing != ShellDestination.HOME) {
+                                        exitingTabVisual = PredictiveBackVisualState()
+                                        exitingTabTouchYDeltaPx = 0f
+                                        exitingTabWasTransforming = false
+                                        exitingTab = outgoing
+                                    }
+                                    navState = navState.popBackOrReturnHome()
+                                }
                                 when (dest) {
                                     ShellDestination.HOME -> HomeScreen(
                                         container = container,
@@ -735,6 +741,7 @@ private fun MainAuthenticatedShell(
                                         onNavigateInbox = { navState = navState.selectBottomDestination(ShellDestination.INBOX) },
                                         onNavigateIssuesPrs = { navState = navState.selectBottomDestination(ShellDestination.ISSUES_PRS) },
                                         onNavigateRepos = { navState = navState.selectBottomDestination(ShellDestination.REPOS) },
+                                        onNavigateSettings = { navState = navState.selectBottomDestination(ShellDestination.SETTINGS) },
                                         onOpenGists = { navState = navState.copy(overlayGistsUser = "") },
                                         onOpenUser = openUserProfile,
                                         onOpenBranch = openBranch,
@@ -749,6 +756,7 @@ private fun MainAuthenticatedShell(
                                             onConsumeDeepLink()
                                         },
                                         isTabActive = isTabActive,
+                                        onBack = navigateBackToHome,
                                         onOpenBranch = openBranch,
                                         accountSwitcherPill = accountSwitcherPill,
                                         onMessage = showMessage
@@ -756,6 +764,7 @@ private fun MainAuthenticatedShell(
                                     ShellDestination.ISSUES_PRS -> IssuesPullsScreen(
                                         container = container,
                                         isTabActive = isTabActive,
+                                        onBack = navigateBackToHome,
                                         onOpenBranch = openBranch,
                                         accountSwitcherPill = accountSwitcherPill,
                                         onMessage = showMessage
@@ -763,6 +772,7 @@ private fun MainAuthenticatedShell(
                                     ShellDestination.REPOS -> ReposScreen(
                                         container = container,
                                         isTabActive = isTabActive,
+                                        onBack = navigateBackToHome,
                                         onOpenUser = openUserProfile,
                                         onOpenBranch = openBranch,
                                         accountSwitcherPill = accountSwitcherPill,
@@ -772,6 +782,7 @@ private fun MainAuthenticatedShell(
                                         container = container,
                                         activeSection = navState.settingsSection,
                                         isTabActive = isTabActive,
+                                        onBack = navigateBackToHome,
                                         onSelectSection = { section ->
                                             navState = if (section != null) {
                                                 navState.openSettingsSection(section)
@@ -780,6 +791,7 @@ private fun MainAuthenticatedShell(
                                             }
                                         },
                                         onOpenUser = openUserProfile,
+                                        onSwitchAccount = onSwitchAccount,
                                         onOpenManageAccounts = onOpenManageAccounts,
                                         onSignedOut = { navState = navState.selectBottomDestination(ShellDestination.HOME) },
                                         onMessage = showMessage
@@ -907,7 +919,6 @@ private fun MainAuthenticatedShell(
                 }
             }
         }
-    }
 
     if (showManageAccounts) {
         val displayAccounts = if (accounts.isNotEmpty()) accounts else listOfNotNull(activeSession)

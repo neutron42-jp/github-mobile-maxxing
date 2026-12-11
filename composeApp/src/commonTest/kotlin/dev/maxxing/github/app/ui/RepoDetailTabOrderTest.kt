@@ -18,12 +18,12 @@ class RepoDetailTabOrderTest {
     fun `repo detail tabs start with Code Issues PRs and omit standalone Commits tab`() {
         val labels = RepoDetailTab.entries.map { it.localizedLabel(EnglishStrings) }
         assertEquals(
-            listOf("Code", "Issues", "PRs", "Actions", "Releases", "Discussions", "Security", "Insights"),
+            listOf("README", "Code", "Issues", "PRs", "Actions", "Releases", "Discussions", "Security", "Insights"),
             labels
         )
         assertFalse("Commits" in labels)
         assertEquals(
-            listOf("コード", "Issue", "PR", "Actions", "リリース", "ディスカッション", "セキュリティ", "統計"),
+            listOf("README", "コード", "Issue", "PR", "Actions", "リリース", "ディスカッション", "セキュリティ", "統計"),
             RepoDetailTab.entries.map { it.localizedLabel(JapaneseStrings) }
         )
     }

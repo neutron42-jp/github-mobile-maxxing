@@ -87,6 +87,7 @@ import com.composables.icons.lucide.Settings2
 import com.composables.icons.lucide.Shield
 import com.composables.icons.lucide.SlidersHorizontal
 import com.composables.icons.lucide.Type
+import com.composables.icons.lucide.Users
 import dev.maxxing.github.app.AppContainer
 import dev.maxxing.github.app.AppUpdateCheckState
 import dev.maxxing.github.app.MaxxingBuildConfig
@@ -166,8 +167,10 @@ fun SettingsScreen(
     container: AppContainer,
     activeSection: SettingsSection? = null,
     isTabActive: Boolean = true,
+    onBack: () -> Unit = {},
     onSelectSection: (SettingsSection?) -> Unit = {},
     onOpenUser: (String) -> Unit = {},
+    onSwitchAccount: (String) -> Unit = {},
     onOpenManageAccounts: () -> Unit = {},
     onSignedOut: () -> Unit,
     onMessage: (String) -> Unit
@@ -221,6 +224,8 @@ fun SettingsScreen(
             updateCheckState = updateCheckState
         )
     }
+
+    var accountSwitcherExpanded by remember { mutableStateOf(false) }
 
     Box(modifier = Modifier.fillMaxSize()) {
         val displayAccounts = remember(accounts, session, profile) {
@@ -320,6 +325,61 @@ fun SettingsScreen(
                 )
             }
         }
+
+        val activeLoginLabel = session?.userLogin?.let { "@$it" } ?: strings.switchAccountTitle
+        val activeAccountId = session?.resolvedAccountId()
+        MaxxingDockExpandableHost(
+            expanded = accountSwitcherExpanded,
+            onDismiss = { accountSwitcherExpanded = false },
+            visible = isTabActive,
+            topBar = { compact ->
+                MaxxingDockThreeSlotBar(
+                    onBack = {
+                        when {
+                            accountSwitcherExpanded -> accountSwitcherExpanded = false
+                            activeSection != null -> onSelectSection(null)
+                            else -> onBack()
+                        }
+                    },
+                    compact = compact,
+                    centerContent = {
+                        MaxxingDockPillButton(
+                            label = activeLoginLabel,
+                            expandable = true,
+                            expanded = accountSwitcherExpanded,
+                            onClick = { accountSwitcherExpanded = !accountSwitcherExpanded }
+                        )
+                    },
+                    rightContent = {
+                        MaxxingDockCircleButton(
+                            icon = Lucide.Users,
+                            contentDescription = strings.manageAction,
+                            squircleAtRest = true,
+                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
+                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
+                            onClick = {
+                                accountSwitcherExpanded = false
+                                onOpenManageAccounts()
+                            }
+                        )
+                    }
+                )
+            },
+            expandedTray = {
+                MaxxingDockConnectedPillGroup(
+                    items = displayAccounts,
+                    selectedPredicate = { it.resolvedAccountId() == activeAccountId },
+                    labelProvider = { "@${it.userLogin ?: strings.unknownUser}" },
+                    onSelect = { acc ->
+                        val id = acc.resolvedAccountId()
+                        accountSwitcherExpanded = false
+                        if (id != activeAccountId) {
+                            onSwitchAccount(id)
+                        }
+                    }
+                )
+            }
+        )
     }
 
     fontPickerTarget?.let { target ->
@@ -419,7 +479,7 @@ private fun SettingsHubContent(
             .fillMaxSize()
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(20.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 104.dp),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
