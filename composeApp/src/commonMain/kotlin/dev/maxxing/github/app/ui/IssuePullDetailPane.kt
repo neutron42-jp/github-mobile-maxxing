@@ -37,6 +37,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FloatingToolbarDefaults
+import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -1311,68 +1313,81 @@ private fun IssuePullDetailPaneContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (isPr && item.state == IssueOrPullState.OPEN) {
-                        Row(
-                            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
-                            verticalAlignment = Alignment.CenterVertically
+                        HorizontalFloatingToolbar(
+                            expanded = true,
+                            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
+                                toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                toolbarContentColor = MaterialTheme.colorScheme.onSurface
+                            ),
+                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
+                            modifier = Modifier.height(MaxxingDockPrimarySize)
                         ) {
-                            FilledTonalButton(
-                                onClick = { showReviewDialog = true },
-                                enabled = !actionBusy,
-                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(15.dp))
-                                Spacer(Modifier.width(5.dp))
-                                Text(strings.issueReviewAction, maxLines = 1, softWrap = false)
-                            }
-                            when (primaryAction) {
-                                PrPrimaryAction.MERGE -> {
-                                    val validMethods = allowedMergeMethods.ifEmpty { MergeMethod.entries }
-                                    val mergeOptions = remember(strings, validMethods) {
-                                        validMethods.map {
-                                            SplitActionOption(
-                                                value = it,
-                                                label = strings.mergeMethodLabel(it),
-                                                icon = Lucide.GitMerge,
-                                                buttonLabel = strings.mergeMethodShortLabel(it)
-                                            )
+                                FilledTonalButton(
+                                    onClick = { showReviewDialog = true },
+                                    enabled = !actionBusy,
+                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                                    modifier = Modifier.height(44.dp)
+                                ) {
+                                    Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(15.dp))
+                                    Spacer(Modifier.width(6.dp))
+                                    Text(strings.issueReviewAction, maxLines = 1, softWrap = false)
+                                }
+                                when (primaryAction) {
+                                    PrPrimaryAction.MERGE -> {
+                                        val validMethods = allowedMergeMethods.ifEmpty { MergeMethod.entries }
+                                        val mergeOptions = remember(strings, validMethods) {
+                                            validMethods.map {
+                                                SplitActionOption(
+                                                    value = it,
+                                                    label = strings.mergeMethodLabel(it),
+                                                    icon = Lucide.GitMerge,
+                                                    buttonLabel = strings.mergeMethodShortLabel(it)
+                                                )
+                                            }
+                                        }
+                                        MaxxingSplitActionButton(
+                                            selectedOption = mergeOptions.firstOrNull { it.value == selectedMergeMethod } ?: mergeOptions.first(),
+                                            options = mergeOptions,
+                                            enabled = !actionBusy,
+                                            colors = MaxxingFloatingToolbarDefaults.vibrantButtonColors(),
+                                            onSelectOption = { selectedMergeMethod = it },
+                                            onPrimaryClick = { pendingMergeConfirmMethod = it }
+                                        )
+                                    }
+                                    PrPrimaryAction.CONFLICTING -> {
+                                        FilledTonalButton(
+                                            onClick = { onMessage(strings.issueMergeBlockedConflicts) },
+                                            enabled = !actionBusy,
+                                            colors = ButtonDefaults.filledTonalButtonColors(
+                                                containerColor = MaterialTheme.colorScheme.errorContainer,
+                                                contentColor = MaterialTheme.colorScheme.onErrorContainer
+                                            ),
+                                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                                            modifier = Modifier.height(44.dp)
+                                        ) {
+                                            Icon(Lucide.ShieldAlert, contentDescription = null, modifier = Modifier.size(15.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(strings.issueConflictingAction, maxLines = 1, softWrap = false)
                                         }
                                     }
-                                    MaxxingSplitActionButton(
-                                        selectedOption = mergeOptions.firstOrNull { it.value == selectedMergeMethod } ?: mergeOptions.first(),
-                                        options = mergeOptions,
-                                        enabled = !actionBusy,
-                                        colors = MaxxingFloatingToolbarDefaults.vibrantButtonColors(),
-                                        onSelectOption = { selectedMergeMethod = it },
-                                        onPrimaryClick = { pendingMergeConfirmMethod = it }
-                                    )
-                                }
-                                PrPrimaryAction.CONFLICTING -> {
-                                    FilledTonalButton(
-                                        onClick = { onMessage(strings.issueMergeBlockedConflicts) },
-                                        enabled = !actionBusy,
-                                        colors = ButtonDefaults.filledTonalButtonColors(
-                                            containerColor = MaterialTheme.colorScheme.errorContainer,
-                                            contentColor = MaterialTheme.colorScheme.onErrorContainer
-                                        ),
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                                    ) {
-                                        Icon(Lucide.ShieldAlert, contentDescription = null, modifier = Modifier.size(15.dp))
-                                        Spacer(Modifier.width(5.dp))
-                                        Text(strings.issueConflictingAction, maxLines = 1, softWrap = false)
+                                    PrPrimaryAction.MARK_READY -> {
+                                        Button(
+                                            onClick = toggleDraft,
+                                            enabled = !actionBusy,
+                                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
+                                            modifier = Modifier.height(44.dp)
+                                        ) {
+                                            Icon(Lucide.GitPullRequest, contentDescription = null, modifier = Modifier.size(15.dp))
+                                            Spacer(Modifier.width(6.dp))
+                                            Text(strings.issueReadyForReview, maxLines = 1, softWrap = false)
+                                        }
                                     }
+                                    PrPrimaryAction.NONE -> Unit
                                 }
-                                PrPrimaryAction.MARK_READY -> {
-                                    Button(
-                                        onClick = toggleDraft,
-                                        enabled = !actionBusy,
-                                        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
-                                    ) {
-                                        Icon(Lucide.GitPullRequest, contentDescription = null, modifier = Modifier.size(15.dp))
-                                        Spacer(Modifier.width(5.dp))
-                                        Text(strings.issueReadyForReview, maxLines = 1, softWrap = false)
-                                    }
-                                }
-                                PrPrimaryAction.NONE -> Unit
                             }
                         }
                     }

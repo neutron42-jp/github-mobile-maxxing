@@ -633,10 +633,6 @@ fun MaxxingDockThreeSlotBar(
         targetValue = if (compact) 0.90f else 1f,
         animationSpec = expressiveSpatialSpring()
     )
-    val barAlpha by animateFloatAsState(
-        targetValue = if (compact) 0.92f else 1f,
-        animationSpec = spring(stiffness = Spring.StiffnessMedium)
-    )
 
     val backInteraction = remember { MutableInteractionSource() }
     val backPressed by backInteraction.collectIsPressedAsState()
@@ -655,7 +651,6 @@ fun MaxxingDockThreeSlotBar(
             .graphicsLayer {
                 scaleX = barScale
                 scaleY = barScale
-                alpha = barAlpha
             },
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally)
