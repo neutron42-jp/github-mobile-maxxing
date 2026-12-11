@@ -1,5 +1,7 @@
 package dev.maxxing.github.app.ui
 
+import androidx.compose.foundation.shape.CircleShape
+
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.clickable
