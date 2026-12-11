@@ -37,8 +37,6 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ElevatedCard
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FloatingToolbarDefaults
-import androidx.compose.material3.HorizontalFloatingToolbar
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
@@ -1313,27 +1311,24 @@ private fun IssuePullDetailPaneContent(
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
                     if (isPr && item.state == IssueOrPullState.OPEN) {
-                        HorizontalFloatingToolbar(
-                            expanded = true,
-                            colors = FloatingToolbarDefaults.standardFloatingToolbarColors(
-                                toolbarContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                                toolbarContentColor = MaterialTheme.colorScheme.onSurface
-                            ),
-                            contentPadding = PaddingValues(horizontal = 6.dp, vertical = 6.dp),
-                            modifier = Modifier.height(MaxxingDockPrimarySize)
+                        Surface(
+                            shape = CircleShape,
+                            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            tonalElevation = 3.dp,
+                            shadowElevation = 3.dp
                         ) {
                             Row(
-                                horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally),
+                                modifier = Modifier.padding(6.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
                                 FilledTonalButton(
                                     onClick = { showReviewDialog = true },
                                     enabled = !actionBusy,
-                                    contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                                    modifier = Modifier.height(44.dp)
+                                    contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                 ) {
                                     Icon(Lucide.Check, contentDescription = null, modifier = Modifier.size(15.dp))
-                                    Spacer(Modifier.width(6.dp))
+                                    Spacer(Modifier.width(5.dp))
                                     Text(strings.issueReviewAction, maxLines = 1, softWrap = false)
                                 }
                                 when (primaryAction) {
@@ -1366,11 +1361,10 @@ private fun IssuePullDetailPaneContent(
                                                 containerColor = MaterialTheme.colorScheme.errorContainer,
                                                 contentColor = MaterialTheme.colorScheme.onErrorContainer
                                             ),
-                                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                                            modifier = Modifier.height(44.dp)
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                         ) {
                                             Icon(Lucide.ShieldAlert, contentDescription = null, modifier = Modifier.size(15.dp))
-                                            Spacer(Modifier.width(6.dp))
+                                            Spacer(Modifier.width(5.dp))
                                             Text(strings.issueConflictingAction, maxLines = 1, softWrap = false)
                                         }
                                     }
@@ -1378,11 +1372,10 @@ private fun IssuePullDetailPaneContent(
                                         Button(
                                             onClick = toggleDraft,
                                             enabled = !actionBusy,
-                                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                                            modifier = Modifier.height(44.dp)
+                                            contentPadding = PaddingValues(horizontal = 12.dp, vertical = 6.dp)
                                         ) {
                                             Icon(Lucide.GitPullRequest, contentDescription = null, modifier = Modifier.size(15.dp))
-                                            Spacer(Modifier.width(6.dp))
+                                            Spacer(Modifier.width(5.dp))
                                             Text(strings.issueReadyForReview, maxLines = 1, softWrap = false)
                                         }
                                     }
