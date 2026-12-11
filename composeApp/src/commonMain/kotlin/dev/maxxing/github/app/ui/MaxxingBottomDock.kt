@@ -467,22 +467,22 @@ fun MaxxingDockCircleButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
     squircleAtRest: Boolean = false,
-    containerColor: Color = MaterialTheme.colorScheme.secondaryContainer,
-    contentColor: Color = MaterialTheme.colorScheme.onSecondaryContainer,
+    containerColor: Color = MaterialTheme.colorScheme.surfaceContainerHigh,
+    contentColor: Color = MaterialTheme.colorScheme.onSurface,
     badgeCount: Int = 0
 ) {
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val cornerRadius by animateDpAsState(
         targetValue = when {
-            pressed -> if (squircleAtRest) 28.dp else 15.dp
+            pressed -> if (squircleAtRest) 28.dp else 16.dp
             squircleAtRest -> 18.dp
             else -> 28.dp
         },
         animationSpec = expressiveFastSpring()
     )
     val pressScale by animateFloatAsState(
-        targetValue = if (pressed) 0.93f else 1f,
+        targetValue = if (pressed) 0.94f else 1f,
         animationSpec = expressiveFastSpring()
     )
 
@@ -493,8 +493,8 @@ fun MaxxingDockCircleButton(
         shape = RoundedCornerShape(cornerRadius),
         color = if (enabled) containerColor else containerColor.copy(alpha = 0.48f),
         contentColor = if (enabled) contentColor else contentColor.copy(alpha = 0.42f),
-        tonalElevation = 4.dp,
-        shadowElevation = 6.dp,
+        tonalElevation = 3.dp,
+        shadowElevation = 3.dp,
         modifier = modifier
             .size(MaxxingDockPrimarySize)
             .graphicsLayer {
@@ -1002,13 +1002,10 @@ fun MaxxingHomeBottomDock(
                 }
             }
 
-            // Detached 4th button: MD3E Expressive squircle FAB for Settings
+            // Detached 4th button: unified MD3E circle button for Settings
             MaxxingDockCircleButton(
                 icon = Lucide.Settings,
                 contentDescription = strings.navSettings,
-                squircleAtRest = true,
-                containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                 onClick = onOpenSettings
             )
         }

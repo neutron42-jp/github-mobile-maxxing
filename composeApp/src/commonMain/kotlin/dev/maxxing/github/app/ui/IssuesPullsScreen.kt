@@ -356,9 +356,6 @@ fun IssuesPullsScreen(
                                 MaxxingDockCircleButton(
                                     icon = stateQuickIcon,
                                     contentDescription = strings.issueStateFilterLabel(stateFilter),
-                                    squircleAtRest = true,
-                                    containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                    contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                                     onClick = {
                                         val entries = IssueStateFilter.entries
                                         val nextIdx = (entries.indexOf(stateFilter) + 1) % entries.size

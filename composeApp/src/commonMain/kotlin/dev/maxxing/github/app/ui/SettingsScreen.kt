@@ -354,9 +354,6 @@ fun SettingsScreen(
                         MaxxingDockCircleButton(
                             icon = Lucide.Users,
                             contentDescription = strings.manageAction,
-                            squircleAtRest = true,
-                            containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                             onClick = {
                                 accountSwitcherExpanded = false
                                 onOpenManageAccounts()

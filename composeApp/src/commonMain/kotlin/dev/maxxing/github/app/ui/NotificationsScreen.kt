@@ -652,9 +652,6 @@ fun NotificationsScreen(
                                     MaxxingDockCircleButton(
                                         icon = Lucide.CheckCheck,
                                         contentDescription = strings.markAllReadAction,
-                                        squircleAtRest = true,
-                                        containerColor = MaterialTheme.colorScheme.tertiaryContainer,
-                                        contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
                                         onClick = {
                                             filterDrawerExpanded = false
                                             threads = threads.map { it.copy(unread = false) }

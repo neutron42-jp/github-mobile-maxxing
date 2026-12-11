@@ -1395,16 +1395,15 @@ private fun IssuePullDetailPaneContent(
                                 icon = if (willOpen) Lucide.CircleDot else Lucide.X,
                                 contentDescription = if (willOpen) strings.issueReopenAction else strings.issueCloseAction,
                                 enabled = canToggleState && !actionBusy,
-                                squircleAtRest = true,
                                 containerColor = if (canToggleState && !willOpen) {
                                     MaterialTheme.colorScheme.errorContainer
                                 } else {
-                                    MaterialTheme.colorScheme.tertiaryContainer
+                                    MaterialTheme.colorScheme.surfaceContainerHigh
                                 },
                                 contentColor = if (canToggleState && !willOpen) {
                                     MaterialTheme.colorScheme.onErrorContainer
                                 } else {
-                                    MaterialTheme.colorScheme.onTertiaryContainer
+                                    MaterialTheme.colorScheme.onSurface
                                 },
                                 onClick = { pendingStateConfirmOpen = willOpen }
                             )

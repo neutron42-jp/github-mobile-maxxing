@@ -424,15 +424,20 @@ private fun MainAuthenticatedShell(
     var lastAccountKey by remember { mutableStateOf(resolvedActiveId) }
 
     var exitingTab by remember { mutableStateOf<ShellDestination?>(null) }
+    var lastAnimatedDestination by remember { mutableStateOf(navState.currentDestination) }
     val tabEnterProgress = remember { Animatable(1f) }
+    val isPendingTabEnter = navState.currentDestination != ShellDestination.HOME &&
+        lastAnimatedDestination != navState.currentDestination
     LaunchedEffect(navState.currentDestination) {
         if (navState.currentDestination != ShellDestination.HOME) {
             tabEnterProgress.snapTo(0f)
+            lastAnimatedDestination = navState.currentDestination
             tabEnterProgress.animateTo(
                 targetValue = 1f,
-                animationSpec = spring(dampingRatio = 0.86f, stiffness = 420f)
+                animationSpec = spring(dampingRatio = 0.92f, stiffness = 480f)
             )
         } else {
+            lastAnimatedDestination = ShellDestination.HOME
             tabEnterProgress.snapTo(1f)
         }
     }
@@ -683,10 +688,10 @@ private fun MainAuthenticatedShell(
                                             touchYDeltaPx = tabBackState.touchYDeltaPx
                                         )
                                     }
-                                    isCurrentTab && !isHomeTab && tabEnterProgress.value < 0.999f -> {
-                                        val p = tabEnterProgress.value
-                                        resetPredictiveBackTransform(targetAlpha = (0.35f + 0.65f * p).coerceIn(0f, 1f))
-                                        translationX = size.width * (1f - p) * 0.28f
+                                    isCurrentTab && !isHomeTab && (isPendingTabEnter || tabEnterProgress.value < 0.999f) -> {
+                                        val p = if (isPendingTabEnter) 0f else tabEnterProgress.value
+                                        resetPredictiveBackTransform(targetAlpha = (0.25f + 0.75f * p).coerceIn(0f, 1f))
+                                        translationX = size.width * (1f - p) * 0.24f
                                     }
                                     isCurrentTab -> {
                                         resetPredictiveBackTransform(targetAlpha = 1f)
@@ -697,10 +702,10 @@ private fun MainAuthenticatedShell(
                                             exitProgress = 0f
                                         )
                                     }
-                                    isHomeCandidate && tabEnterProgress.value < 0.999f -> {
-                                        val p = tabEnterProgress.value
+                                    isHomeCandidate && (isPendingTabEnter || tabEnterProgress.value < 0.999f) -> {
+                                        val p = if (isPendingTabEnter) 0f else tabEnterProgress.value
                                         resetPredictiveBackTransform(targetAlpha = (1f - 0.35f * p).coerceIn(0f, 1f))
-                                        translationX = -size.width * p * 0.14f
+                                        translationX = -size.width * p * 0.12f
                                     }
                                     else -> {
                                         resetPredictiveBackTransform(targetAlpha = 0f)

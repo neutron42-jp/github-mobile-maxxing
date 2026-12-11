@@ -1017,16 +1017,15 @@ private fun RepoListPane(
                         MaxxingDockCircleButton(
                             icon = Lucide.Search,
                             contentDescription = strings.repoTabExplore,
-                            squircleAtRest = true,
                             containerColor = if (activeTab == RepoListTab.SEARCH) {
-                                MaterialTheme.colorScheme.primary
+                                MaterialTheme.colorScheme.primaryContainer
                             } else {
-                                MaterialTheme.colorScheme.tertiaryContainer
+                                MaterialTheme.colorScheme.surfaceContainerHigh
                             },
                             contentColor = if (activeTab == RepoListTab.SEARCH) {
-                                MaterialTheme.colorScheme.onPrimary
+                                MaterialTheme.colorScheme.onPrimaryContainer
                             } else {
-                                MaterialTheme.colorScheme.onTertiaryContainer
+                                MaterialTheme.colorScheme.onSurface
                             },
                             onClick = {
                                 listFilterExpanded = false
@@ -3410,9 +3409,8 @@ fun RepoDetailScreen(
                         MaxxingDockCircleButton(
                             icon = if (isStarred) MaxxingFilledIcons.Star else Lucide.Star,
                             contentDescription = if (isStarred) strings.starred else strings.star,
-                            squircleAtRest = true,
-                            containerColor = if (isStarred) starCheckedBg else MaterialTheme.colorScheme.tertiaryContainer,
-                            contentColor = if (isStarred) starIconTint else MaterialTheme.colorScheme.onTertiaryContainer,
+                            containerColor = if (isStarred) starCheckedBg else MaterialTheme.colorScheme.surfaceContainerHigh,
+                            contentColor = if (isStarred) starIconTint else MaterialTheme.colorScheme.onSurface,
                             onClick = {
                                 val next = !isStarred
                                 isStarred = next
