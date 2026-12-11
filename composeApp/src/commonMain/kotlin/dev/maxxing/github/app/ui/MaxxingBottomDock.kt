@@ -734,8 +734,7 @@ fun MaxxingDockExpandableHost(
         ) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 topBar(expanded)
 
@@ -761,7 +760,9 @@ fun MaxxingDockExpandableHost(
                         color = MaterialTheme.colorScheme.surfaceContainerHigh,
                         tonalElevation = 6.dp,
                         shadowElevation = 10.dp,
-                        modifier = Modifier.fillMaxWidth()
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 10.dp)
                     ) {
                         Column(
                             modifier = Modifier
