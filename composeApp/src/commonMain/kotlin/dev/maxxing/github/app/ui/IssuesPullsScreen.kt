@@ -290,7 +290,7 @@ fun IssuesPullsScreen(
                                 else -> {
                                     LazyColumn(
                                         modifier = Modifier.fillMaxSize(),
-                                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
+                                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                                         verticalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         items(
@@ -389,7 +389,8 @@ fun IssuesPullsScreen(
                             onSelect = { sf ->
                                 stateFilter = sf
                                 filterDrawerExpanded = false
-                            }
+                            },
+                            fillEqualWidth = true
                         )
                     }
                 )

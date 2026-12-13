@@ -33,6 +33,9 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -84,6 +87,12 @@ internal val MaxxingDockTrayChipHeight = 40.dp
 internal val MaxxingHeaderControlHeight = 36.dp
 internal val MaxxingStatPillHeight = 30.dp
 internal val MaxxingDockBottomInset = 112.dp
+
+@Composable
+fun rememberMaxxingDockBottomPadding(extra: Dp = 0.dp): Dp {
+    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    return 100.dp + navBottom + extra
+}
 
 internal fun <T> expressiveSpatialSpring() = spring<T>(
     dampingRatio = 0.68f,
@@ -784,12 +793,18 @@ fun <T> MaxxingDockConnectedPillGroup(
     labelProvider: (T) -> String,
     onSelect: (T) -> Unit,
     modifier: Modifier = Modifier,
-    iconProvider: ((T) -> ImageVector?)? = null
+    iconProvider: ((T) -> ImageVector?)? = null,
+    fillEqualWidth: Boolean = false
 ) {
-    Row(
-        modifier = modifier
+    val rowModifier = if (fillEqualWidth) {
+        modifier.fillMaxWidth()
+    } else {
+        modifier
             .fillMaxWidth()
-            .horizontalScroll(rememberScrollState()),
+            .horizontalScroll(rememberScrollState())
+    }
+    Row(
+        modifier = rowModifier,
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)
     ) {
@@ -811,8 +826,12 @@ fun <T> MaxxingDockConnectedPillGroup(
                     checkedContainerColor = MaterialTheme.colorScheme.primaryContainer,
                     checkedContentColor = MaterialTheme.colorScheme.onPrimaryContainer
                 ),
-                contentPadding = PaddingValues(horizontal = 14.dp, vertical = 0.dp),
-                modifier = Modifier.height(MaxxingDockTrayChipHeight)
+                contentPadding = PaddingValues(horizontal = if (fillEqualWidth) 8.dp else 14.dp, vertical = 0.dp),
+                modifier = if (fillEqualWidth) {
+                    Modifier.weight(1f).height(MaxxingDockTrayChipHeight)
+                } else {
+                    Modifier.height(MaxxingDockTrayChipHeight)
+                }
             ) {
                 val icon = iconProvider?.invoke(item)
                 if (icon != null) {

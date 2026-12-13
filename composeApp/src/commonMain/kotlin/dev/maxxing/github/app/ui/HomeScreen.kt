@@ -371,7 +371,7 @@ private fun HomeDashboardPane(
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 84.dp),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         calendar?.takeIf { it.weeks.isNotEmpty() }?.let { cal ->

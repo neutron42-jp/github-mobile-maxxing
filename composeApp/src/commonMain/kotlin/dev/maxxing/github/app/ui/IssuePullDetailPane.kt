@@ -796,7 +796,7 @@ private fun IssuePullDetailPaneContent(
                     if (selectedTab == DetailTab.CONVERSATION || !isPr) {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 96.dp),
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 16.dp, bottom = rememberMaxxingDockBottomPadding(extra = if (isPr && item.state == IssueOrPullState.OPEN) 64.dp else 0.dp)),
                             verticalArrangement = Arrangement.spacedBy(12.dp)
                         ) {
                             item {
@@ -1003,7 +1003,7 @@ private fun IssuePullDetailPaneContent(
                                 val shownRuns = runs.orEmpty()
                                 LazyColumn(
                                     modifier = Modifier.fillMaxSize(),
-                                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 96.dp),
+                                    contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 8.dp, bottom = rememberMaxxingDockBottomPadding(extra = if (isPr && item.state == IssueOrPullState.OPEN) 64.dp else 0.dp)),
                                     verticalArrangement = Arrangement.spacedBy(10.dp)
                                 ) {
                                     item(key = "checks_header", contentType = "checks_header") {
@@ -1130,7 +1130,7 @@ private fun IssuePullDetailPaneContent(
                         val focusManager = LocalFocusManager.current
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 96.dp),
+                            contentPadding = PaddingValues(start = 16.dp, end = 16.dp, top = 12.dp, bottom = rememberMaxxingDockBottomPadding(extra = if (isPr && item.state == IssueOrPullState.OPEN) 64.dp else 0.dp)),
                             verticalArrangement = Arrangement.spacedBy(2.dp)
                         ) {
                             if (files.isNotEmpty()) {

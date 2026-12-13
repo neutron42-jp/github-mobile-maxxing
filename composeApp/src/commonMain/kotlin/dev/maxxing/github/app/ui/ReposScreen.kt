@@ -866,7 +866,7 @@ private fun RepoListPane(
                     pageTab == RepoListTab.SEARCH && submittedSearchQuery.isBlank() -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(
@@ -882,7 +882,7 @@ private fun RepoListPane(
                     pageTab == RepoListTab.SEARCH && searchKind == GlobalSearchKind.ISSUES_PRS -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(
@@ -912,7 +912,7 @@ private fun RepoListPane(
                     pageTab == RepoListTab.SEARCH && searchKind == GlobalSearchKind.CODE -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(
@@ -928,7 +928,7 @@ private fun RepoListPane(
                     pageTab == RepoListTab.SEARCH && searchKind == GlobalSearchKind.USERS -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(
@@ -944,7 +944,7 @@ private fun RepoListPane(
                     else -> {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = 84.dp),
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                             verticalArrangement = Arrangement.spacedBy(10.dp)
                         ) {
                             items(
@@ -1057,7 +1057,8 @@ private fun RepoListPane(
                     onSelect = { tab ->
                         activeTab = tab
                         listFilterExpanded = false
-                    }
+                    },
+                    fillEqualWidth = true
                 )
             }
         )
@@ -2539,7 +2540,7 @@ fun RepoDetailScreen(
                     } else {
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = MaxxingDockBottomInset),
+                            contentPadding = PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             if (!repoDesc.isNullOrBlank()) {
@@ -2610,7 +2611,7 @@ fun RepoDetailScreen(
                         )
                         LazyColumn(
                             modifier = Modifier.fillMaxSize(),
-                            contentPadding = PaddingValues(16.dp),
+                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                             verticalArrangement = Arrangement.spacedBy(8.dp)
                         ) {
                             // Breadcrumbs + New File action
@@ -2841,7 +2842,7 @@ fun RepoDetailScreen(
                                     ) {
                                         LazyColumn(
                                             modifier = Modifier.fillMaxSize(),
-                                            contentPadding = PaddingValues(16.dp),
+                                            contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                                             verticalArrangement = Arrangement.spacedBy(6.dp)
                                         ) {
                                             itemsIndexed(
@@ -4636,7 +4637,7 @@ private fun RepoIssuesOrPullsTabContent(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(
@@ -4810,7 +4811,7 @@ private fun RepoCommitsTabContent(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(items = displayedCommits, key = { it.sha }, contentType = { "commit_summary" }) { commit ->
@@ -4988,7 +4989,7 @@ private fun RepoCommitDetailView(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                     verticalArrangement = Arrangement.spacedBy(12.dp)
                 ) {
                     item(key = "commit_header") {
@@ -5160,7 +5161,7 @@ private fun RepoBranchCompareView(
             else -> {
                 LazyColumn(
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(16.dp),
+                    contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                     verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     item(key = "compare_summary") {
@@ -5375,7 +5376,7 @@ private fun RepoActionsTabContent(
                 else -> {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(16.dp),
+                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                         verticalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
                         items(items = runs, key = { it.id }, contentType = { "workflow_run" }) { run ->
@@ -5529,7 +5530,7 @@ internal fun WorkflowRunDetailView(
             LazyColumn(
                 state = listState,
                 modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
+                contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 item(key = "run_summary_header") {

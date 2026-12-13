@@ -509,7 +509,7 @@ fun NotificationsScreen(
                                     else -> {
                                     LazyColumn(
                                         modifier = Modifier.fillMaxSize(),
-                                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 92.dp),
+                                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
                                         verticalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         items(
@@ -678,7 +678,8 @@ fun NotificationsScreen(
                                 items = InboxFilter.entries,
                                 selectedPredicate = { filter == it },
                                 labelProvider = { it.localizedLabel(strings) },
-                                onSelect = { filter = it }
+                                onSelect = { filter = it },
+                                fillEqualWidth = true
                             )
                             MaxxingDockConnectedPillGroup(
                                 items = ReasonFilter.entries,

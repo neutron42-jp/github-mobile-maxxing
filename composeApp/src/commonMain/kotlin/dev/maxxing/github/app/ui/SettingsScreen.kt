@@ -373,7 +373,8 @@ fun SettingsScreen(
                         if (id != activeAccountId) {
                             onSwitchAccount(id)
                         }
-                    }
+                    },
+                    fillEqualWidth = displayAccounts.size in 1..3
                 )
             }
         )
@@ -476,7 +477,7 @@ private fun SettingsHubContent(
             .fillMaxSize()
             .statusBarsPadding()
             .verticalScroll(rememberScrollState())
-            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = 104.dp),
+            .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = rememberMaxxingDockBottomPadding()),
         contentAlignment = Alignment.TopCenter
     ) {
         Column(
@@ -703,7 +704,7 @@ private fun SettingsSubPageScaffold(
             modifier = Modifier
                 .fillMaxSize()
                 .verticalScroll(rememberScrollState())
-                .padding(20.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 20.dp, bottom = rememberMaxxingDockBottomPadding()),
             contentAlignment = Alignment.TopCenter
         ) {
             Column(
