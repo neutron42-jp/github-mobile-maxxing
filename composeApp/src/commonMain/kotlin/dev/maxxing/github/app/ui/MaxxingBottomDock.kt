@@ -58,6 +58,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -80,6 +81,9 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Settings
 import dev.maxxing.github.ui.i18n.appStrings
 
+/** Controls whether the experimental Material 3 Expressive UI redesign is active. Defaults to false. */
+val LocalExpressiveUiEnabled = compositionLocalOf { false }
+
 // Unified Material 3 Expressive design tokens
 internal val MaxxingDockPrimarySize = 56.dp
 internal val MaxxingDockIconSize = 20.dp
@@ -89,7 +93,8 @@ internal val MaxxingStatPillHeight = 30.dp
 internal val MaxxingDockBottomInset = 112.dp
 
 @Composable
-fun rememberMaxxingDockBottomPadding(extra: Dp = 0.dp): Dp {
+fun rememberMaxxingDockBottomPadding(extra: Dp = 0.dp, legacyBottom: Dp = 16.dp): Dp {
+    if (!LocalExpressiveUiEnabled.current) return legacyBottom
     val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
     return 100.dp + navBottom + extra
 }
@@ -343,10 +348,11 @@ fun MaxxingCenteredEmptyState(
     iconTint: Color = MaterialTheme.colorScheme.primary,
     modifier: Modifier = Modifier
 ) {
+    val bottomPadding = if (LocalExpressiveUiEnabled.current) MaxxingDockBottomInset else 32.dp
     Box(
         modifier = modifier
             .fillMaxSize()
-            .padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = MaxxingDockBottomInset),
+            .padding(start = 32.dp, end = 32.dp, top = 24.dp, bottom = bottomPadding),
         contentAlignment = Alignment.Center
     ) {
         Column(

@@ -383,6 +383,7 @@ fun NotificationsScreen(
     }
 
     val listPaneContent: @Composable () -> Unit = {
+        val expressiveUiEnabled = LocalExpressiveUiEnabled.current
         Box(modifier = Modifier.fillMaxSize()) {
                     Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
                         Column(modifier = Modifier.padding(horizontal = MaxxingTopHeaderDefaults.HorizontalPadding, vertical = headerVerticalPadding)) {
@@ -397,62 +398,191 @@ fun NotificationsScreen(
                                     maxLines = 1,
                                     modifier = Modifier.weight(1f)
                                 )
-                                Surface(
-                                    shape = MaterialTheme.shapes.small,
-                                    color = MaterialTheme.colorScheme.secondaryContainer
-                                ) {
-                                    Text(
-                                        text = "${visibleThreads.size}",
-                                        style = MaterialTheme.typography.labelMedium,
-                                        color = MaterialTheme.colorScheme.onSecondaryContainer,
-                                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
-                                    )
-                                }
-                                MaxxingHeaderIconButton(
-                                    icon = if (isFilterInputActive) Lucide.X else Lucide.Search,
-                                    contentDescription = strings.filterNotificationsPlaceholder,
-                                    onClick = {
-                                        if (isFilterInputActive) {
-                                            searchQuery = ""
-                                            focusManager.clearFocus()
-                                            isFilterInputActive = false
-                                        } else {
-                                            isFilterInputActive = true
-                                        }
+                                if (expressiveUiEnabled) {
+                                    Surface(
+                                        shape = MaterialTheme.shapes.small,
+                                        color = MaterialTheme.colorScheme.secondaryContainer
+                                    ) {
+                                        Text(
+                                            text = "${visibleThreads.size}",
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp)
+                                        )
                                     }
-                                )
-                            }
-
-                            if (isFilterInputActive || searchQuery.isNotEmpty()) {
-                                Spacer(Modifier.height(6.dp))
-                                OutlinedTextField(
-                                    value = searchQuery,
-                                    onValueChange = { searchQuery = it },
-                                    placeholder = { Text(strings.filterNotificationsPlaceholder) },
-                                    leadingIcon = { Icon(Lucide.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                                    trailingIcon = {
-                                        IconButton(
-                                            onClick = {
+                                    MaxxingHeaderIconButton(
+                                        icon = if (isFilterInputActive) Lucide.X else Lucide.Search,
+                                        contentDescription = strings.filterNotificationsPlaceholder,
+                                        onClick = {
+                                            if (isFilterInputActive) {
                                                 searchQuery = ""
                                                 focusManager.clearFocus()
                                                 isFilterInputActive = false
+                                            } else {
+                                                isFilterInputActive = true
                                             }
+                                        }
+                                    )
+                                } else {
+                                    MaxxingDropdownSelector(
+                                        options = InboxFilter.entries,
+                                        selected = filter,
+                                        onSelect = { filter = it },
+                                        labelProvider = { it.localizedLabel(strings) }
+                                    )
+                                    IconButton(onClick = { loadNotifications(forceRefresh = true, showRefreshFeedback = true) }) {
+                                        Icon(Lucide.RefreshCw, contentDescription = strings.refresh, modifier = Modifier.size(18.dp))
+                                    }
+                                }
+                            }
+
+                            if (expressiveUiEnabled) {
+                                if (isFilterInputActive || searchQuery.isNotEmpty()) {
+                                    Spacer(Modifier.height(6.dp))
+                                    OutlinedTextField(
+                                        value = searchQuery,
+                                        onValueChange = { searchQuery = it },
+                                        placeholder = { Text(strings.filterNotificationsPlaceholder) },
+                                        leadingIcon = { Icon(Lucide.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                                        trailingIcon = {
+                                            IconButton(
+                                                onClick = {
+                                                    searchQuery = ""
+                                                    focusManager.clearFocus()
+                                                    isFilterInputActive = false
+                                                }
+                                            ) {
+                                                Icon(Lucide.X, contentDescription = strings.clear, modifier = Modifier.size(16.dp))
+                                            }
+                                        },
+                                        singleLine = true,
+                                        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                        keyboardActions = KeyboardActions(
+                                            onSearch = {
+                                                focusManager.clearFocus()
+                                                if (searchQuery.isEmpty()) isFilterInputActive = false
+                                            }
+                                        ),
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .focusRequester(filterFocusRequester)
+                                    )
+                                }
+                            } else {
+                                MaxxingCollapsibleSection(visible = showExpandedHeader) {
+                                    Column {
+                                        Spacer(Modifier.height(MaxxingTopHeaderDefaults.TabBarTopSpacing))
+                                        PrimaryScrollableTabRow(
+                                            selectedTabIndex = ReasonFilter.entries.indexOf(reasonFilter).coerceAtLeast(0),
+                                            containerColor = Color.Transparent,
+                                            edgePadding = 0.dp
                                         ) {
-                                            Icon(Lucide.X, contentDescription = strings.clear, modifier = Modifier.size(16.dp))
+                                            ReasonFilter.entries.forEach { rf ->
+                                                val icon = when (rf) {
+                                                    ReasonFilter.ALL -> Lucide.Inbox
+                                                    ReasonFilter.REVIEWS -> Lucide.GitPullRequest
+                                                    ReasonFilter.MENTIONS -> Lucide.MessageSquare
+                                                    ReasonFilter.ASSIGNED -> Lucide.UserCheck
+                                                    ReasonFilter.CI -> Lucide.Activity
+                                                }
+                                                Tab(
+                                                    selected = reasonFilter == rf,
+                                                    onClick = { reasonFilter = rf },
+                                                    text = {
+                                                        Row(
+                                                            verticalAlignment = Alignment.CenterVertically,
+                                                            horizontalArrangement = Arrangement.spacedBy(6.dp)
+                                                        ) {
+                                                            Icon(icon, contentDescription = null, modifier = Modifier.size(15.dp))
+                                                            Text(rf.localizedLabel(strings), maxLines = 1, softWrap = false)
+                                                        }
+                                                    }
+                                                )
+                                            }
                                         }
-                                    },
-                                    singleLine = true,
-                                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                                    keyboardActions = KeyboardActions(
-                                        onSearch = {
-                                            focusManager.clearFocus()
-                                            if (searchQuery.isEmpty()) isFilterInputActive = false
+
+                                        Spacer(Modifier.height(6.dp))
+                                        if (!isFilterInputActive && searchQuery.isEmpty()) {
+                                            Surface(
+                                                shape = MaterialTheme.shapes.small,
+                                                color = MaterialTheme.colorScheme.surfaceContainerLowest,
+                                                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .height(52.dp)
+                                                    .clickable { isFilterInputActive = true }
+                                            ) {
+                                                Row(
+                                                    modifier = Modifier.fillMaxSize().padding(horizontal = 14.dp),
+                                                    verticalAlignment = Alignment.CenterVertically,
+                                                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                                                ) {
+                                                    Icon(
+                                                        Lucide.Search,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.size(18.dp),
+                                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                                    )
+                                                    Text(
+                                                        text = strings.filterNotificationsPlaceholder,
+                                                        style = MaterialTheme.typography.bodyLarge,
+                                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                        maxLines = 1,
+                                                        overflow = TextOverflow.Ellipsis,
+                                                        modifier = Modifier.weight(1f)
+                                                    )
+                                                    Surface(
+                                                        shape = MaterialTheme.shapes.small,
+                                                        color = MaterialTheme.colorScheme.secondaryContainer
+                                                    ) {
+                                                        Text(
+                                                            text = "${visibleThreads.size} / ${threads.size}",
+                                                            style = MaterialTheme.typography.labelMedium,
+                                                            color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp)
+                                                        )
+                                                    }
+                                                }
+                                            }
+                                        } else {
+                                            OutlinedTextField(
+                                                value = searchQuery,
+                                                onValueChange = { searchQuery = it },
+                                                placeholder = { Text(strings.filterNotificationsPlaceholder) },
+                                                leadingIcon = { Icon(Lucide.Search, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                                                suffix = {
+                                                    Text(
+                                                        text = "${visibleThreads.size}/${threads.size}",
+                                                        style = MaterialTheme.typography.labelMedium,
+                                                        color = MaterialTheme.colorScheme.primary
+                                                    )
+                                                },
+                                                trailingIcon = {
+                                                    IconButton(
+                                                        onClick = {
+                                                            searchQuery = ""
+                                                            focusManager.clearFocus()
+                                                            isFilterInputActive = false
+                                                        }
+                                                    ) {
+                                                        Icon(Lucide.X, contentDescription = strings.clear, modifier = Modifier.size(16.dp))
+                                                    }
+                                                },
+                                                singleLine = true,
+                                                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                                                keyboardActions = KeyboardActions(
+                                                    onSearch = {
+                                                        focusManager.clearFocus()
+                                                        if (searchQuery.isEmpty()) isFilterInputActive = false
+                                                    }
+                                                ),
+                                                modifier = Modifier
+                                                    .fillMaxWidth()
+                                                    .focusRequester(filterFocusRequester)
+                                            )
                                         }
-                                    ),
-                                    modifier = Modifier
-                                        .fillMaxWidth()
-                                        .focusRequester(filterFocusRequester)
-                                )
+                                    }
+                                }
                             }
 
                             if ((isLoading || isRefreshing) && threads.isNotEmpty()) {
@@ -509,7 +639,7 @@ fun NotificationsScreen(
                                     else -> {
                                     LazyColumn(
                                         modifier = Modifier.fillMaxSize(),
-                                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
+                                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding(legacyBottom = 92.dp)),
                                         verticalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         items(
@@ -621,86 +751,130 @@ fun NotificationsScreen(
                         }
                     }
 
-                    val inboxPillLabel = if (reasonFilter == ReasonFilter.ALL) {
-                        filter.localizedLabel(strings)
-                    } else {
-                        "${filter.localizedLabel(strings)} · ${reasonFilter.localizedLabel(strings)}"
-                    }
-                    MaxxingDockExpandableHost(
-                        expanded = filterDrawerExpanded,
-                        onDismiss = { filterDrawerExpanded = false },
-                        visible = isTabActive && (!isSinglePane || navigator.currentDestination?.pane != ListDetailPaneScaffoldRole.Detail),
-                        topBar = { compact ->
-                            MaxxingDockThreeSlotBar(
-                                onBack = {
-                                    if (filterDrawerExpanded) {
-                                        filterDrawerExpanded = false
-                                    } else {
-                                        onBack()
-                                    }
-                                },
-                                compact = compact,
-                                centerContent = {
-                                    MaxxingDockPillButton(
-                                        label = inboxPillLabel,
-                                        expandable = true,
-                                        expanded = filterDrawerExpanded,
-                                        onClick = { filterDrawerExpanded = !filterDrawerExpanded }
-                                    )
-                                },
-                                rightContent = {
-                                    MaxxingDockCircleButton(
-                                        icon = Lucide.CheckCheck,
-                                        contentDescription = strings.markAllReadAction,
-                                        onClick = {
-                                            filterDrawerExpanded = false
-                                            threads = threads.map { it.copy(unread = false) }
-                                            container.markAllNotificationsRead(
-                                                onSuccess = {
-                                                    scope.launch {
-                                                        onMessage(strings.allNotificationsMarkedRead)
-                                                    }
-                                                },
-                                                onFailure = { err ->
-                                                    scope.launch {
-                                                        onMessage(strings.errorMessage(err, strings.markAllReadFailed))
-                                                        loadNotifications(forceRefresh = true)
-                                                    }
-                                                }
-                                            )
-                                        }
-                                    )
-                                }
-                            )
-                        },
-                        expandedTray = {
-                            MaxxingDockConnectedPillGroup(
-                                items = InboxFilter.entries,
-                                selectedPredicate = { filter == it },
-                                labelProvider = { it.localizedLabel(strings) },
-                                onSelect = { filter = it },
-                                fillEqualWidth = true
-                            )
-                            MaxxingDockConnectedPillGroup(
-                                items = ReasonFilter.entries,
-                                selectedPredicate = { reasonFilter == it },
-                                labelProvider = { it.localizedLabel(strings) },
-                                iconProvider = { rf ->
-                                    when (rf) {
-                                        ReasonFilter.ALL -> Lucide.Inbox
-                                        ReasonFilter.REVIEWS -> Lucide.GitPullRequest
-                                        ReasonFilter.MENTIONS -> Lucide.MessageSquare
-                                        ReasonFilter.ASSIGNED -> Lucide.UserCheck
-                                        ReasonFilter.CI -> Lucide.Activity
-                                    }
-                                },
-                                onSelect = { rf ->
-                                    reasonFilter = rf
-                                    filterDrawerExpanded = false
-                                }
-                            )
+                    if (expressiveUiEnabled) {
+                        val inboxPillLabel = if (reasonFilter == ReasonFilter.ALL) {
+                            filter.localizedLabel(strings)
+                        } else {
+                            "${filter.localizedLabel(strings)} · ${reasonFilter.localizedLabel(strings)}"
                         }
-                    )
+                        MaxxingDockExpandableHost(
+                            expanded = filterDrawerExpanded,
+                            onDismiss = { filterDrawerExpanded = false },
+                            visible = isTabActive && (!isSinglePane || navigator.currentDestination?.pane != ListDetailPaneScaffoldRole.Detail),
+                            topBar = { compact ->
+                                MaxxingDockThreeSlotBar(
+                                    onBack = {
+                                        if (filterDrawerExpanded) {
+                                            filterDrawerExpanded = false
+                                        } else {
+                                            onBack()
+                                        }
+                                    },
+                                    compact = compact,
+                                    centerContent = {
+                                        MaxxingDockPillButton(
+                                            label = inboxPillLabel,
+                                            expandable = true,
+                                            expanded = filterDrawerExpanded,
+                                            onClick = { filterDrawerExpanded = !filterDrawerExpanded }
+                                        )
+                                    },
+                                    rightContent = {
+                                        MaxxingDockCircleButton(
+                                            icon = Lucide.CheckCheck,
+                                            contentDescription = strings.markAllReadAction,
+                                            onClick = {
+                                                filterDrawerExpanded = false
+                                                threads = threads.map { it.copy(unread = false) }
+                                                container.markAllNotificationsRead(
+                                                    onSuccess = {
+                                                        scope.launch {
+                                                            onMessage(strings.allNotificationsMarkedRead)
+                                                        }
+                                                    },
+                                                    onFailure = { err ->
+                                                        scope.launch {
+                                                            onMessage(strings.errorMessage(err, strings.markAllReadFailed))
+                                                            loadNotifications(forceRefresh = true)
+                                                        }
+                                                    }
+                                                )
+                                            }
+                                        )
+                                    }
+                                )
+                            },
+                            expandedTray = {
+                                MaxxingDockConnectedPillGroup(
+                                    items = InboxFilter.entries,
+                                    selectedPredicate = { filter == it },
+                                    labelProvider = { it.localizedLabel(strings) },
+                                    onSelect = { filter = it },
+                                    fillEqualWidth = true
+                                )
+                                MaxxingDockConnectedPillGroup(
+                                    items = ReasonFilter.entries,
+                                    selectedPredicate = { reasonFilter == it },
+                                    labelProvider = { it.localizedLabel(strings) },
+                                    iconProvider = { rf ->
+                                        when (rf) {
+                                            ReasonFilter.ALL -> Lucide.Inbox
+                                            ReasonFilter.REVIEWS -> Lucide.GitPullRequest
+                                            ReasonFilter.MENTIONS -> Lucide.MessageSquare
+                                            ReasonFilter.ASSIGNED -> Lucide.UserCheck
+                                            ReasonFilter.CI -> Lucide.Activity
+                                        }
+                                    },
+                                    onSelect = { rf ->
+                                        reasonFilter = rf
+                                        filterDrawerExpanded = false
+                                    }
+                                )
+                            }
+                        )
+                    } else {
+                        Row(
+                            modifier = Modifier
+                                .align(Alignment.BottomCenter)
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 16.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            accountSwitcherPill()
+                            Spacer(Modifier.width(8.dp))
+                            Spacer(Modifier.weight(1f))
+                            MaxxingFloatingToolbar(
+                                expanded = true,
+                                vibrant = true
+                            ) {
+                                FilledTonalIconButton(onClick = { loadNotifications(forceRefresh = true, showRefreshFeedback = true) }) {
+                                    Icon(Lucide.RefreshCw, contentDescription = strings.refresh)
+                                }
+                                Spacer(Modifier.width(6.dp))
+                                FilledTonalIconButton(
+                                    onClick = {
+                                        threads = threads.map { it.copy(unread = false) }
+                                        container.markAllNotificationsRead(
+                                            onSuccess = {
+                                                scope.launch {
+                                                    onMessage(strings.allNotificationsMarkedRead)
+                                                }
+                                            },
+                                            onFailure = { err ->
+                                                scope.launch {
+                                                    onMessage(strings.errorMessage(err, strings.markAllReadFailed))
+                                                    loadNotifications(forceRefresh = true)
+                                                }
+                                            }
+                                        )
+                                    }
+                                ) {
+                                    Icon(Lucide.CheckCheck, contentDescription = strings.markAllReadAction)
+                                }
+                            }
+                            Spacer(Modifier.weight(1f))
+                        }
+                    }
         }
     }
 

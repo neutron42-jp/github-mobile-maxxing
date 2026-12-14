@@ -103,18 +103,36 @@ internal fun RepoDiscussionsTabContent(
                 style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.weight(1f)
             )
+            val expressiveUiEnabled = LocalExpressiveUiEnabled.current
             if (canParticipate && categories.isNotEmpty() && !data?.repositoryId.isNullOrBlank()) {
-                MaxxingHeaderActionButton(
-                    label = appStrings().newAction,
-                    icon = Lucide.Plus,
-                    onClick = onOpenCreateDiscussion
-                )
+                if (expressiveUiEnabled) {
+                    MaxxingHeaderActionButton(
+                        label = appStrings().newAction,
+                        icon = Lucide.Plus,
+                        onClick = onOpenCreateDiscussion
+                    )
+                } else {
+                    OutlinedButton(
+                        onClick = onOpenCreateDiscussion,
+                        contentPadding = PaddingValues(horizontal = 10.dp, vertical = 6.dp)
+                    ) {
+                        Icon(Lucide.Plus, contentDescription = null, modifier = Modifier.size(15.dp))
+                        Spacer(Modifier.width(4.dp))
+                        Text(appStrings().newAction, maxLines = 1, softWrap = false)
+                    }
+                }
             }
-            MaxxingHeaderIconButton(
-                icon = Lucide.RefreshCw,
-                contentDescription = appStrings().refreshDiscussionsDesc,
-                onClick = onRefresh
-            )
+            if (expressiveUiEnabled) {
+                MaxxingHeaderIconButton(
+                    icon = Lucide.RefreshCw,
+                    contentDescription = appStrings().refreshDiscussionsDesc,
+                    onClick = onRefresh
+                )
+            } else {
+                IconButton(onClick = onRefresh) {
+                    Icon(Lucide.RefreshCw, contentDescription = appStrings().refreshDiscussionsDesc)
+                }
+            }
         }
 
         if (categories.isNotEmpty()) {

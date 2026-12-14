@@ -216,6 +216,7 @@ fun IssuesPullsScreen(
     }
 
     val listPaneContent: @Composable () -> Unit = {
+        val expressiveUiEnabled = LocalExpressiveUiEnabled.current
         Box(modifier = Modifier.fillMaxSize()) {
                 Column(modifier = Modifier.fillMaxSize().statusBarsPadding()) {
                     Column(modifier = Modifier.padding(horizontal = MaxxingTopHeaderDefaults.HorizontalPadding, vertical = headerVerticalPadding)) {
@@ -230,6 +231,43 @@ fun IssuesPullsScreen(
                                 maxLines = 1,
                                 modifier = Modifier.weight(1f)
                             )
+                            if (!expressiveUiEnabled) {
+                                MaxxingDropdownSelector(
+                                    options = IssueFilterPreset.entries,
+                                    selected = preset,
+                                    onSelect = { preset = it },
+                                    labelProvider = { strings.issueFilterPresetLabel(it) }
+                                )
+                                IconButton(onClick = { loadItems(forceRefresh = true) }) {
+                                    Icon(Lucide.RefreshCw, contentDescription = strings.refresh, modifier = Modifier.size(18.dp))
+                                }
+                            }
+                        }
+
+                        if (!expressiveUiEnabled) {
+                            MaxxingCollapsibleSection(visible = !headerTracker.isCollapsed) {
+                                Column {
+                                    Spacer(Modifier.height(MaxxingTopHeaderDefaults.TabBarTopSpacing))
+                                    PrimaryTabRow(
+                                        selectedTabIndex = IssueStateFilter.entries.indexOf(stateFilter).coerceAtLeast(0),
+                                        containerColor = Color.Transparent
+                                    ) {
+                                        IssueStateFilter.entries.forEach { sf ->
+                                            val icon = when (sf) {
+                                                IssueStateFilter.OPEN -> Lucide.CircleDot
+                                                IssueStateFilter.CLOSED -> Lucide.CircleCheck
+                                                IssueStateFilter.ALL -> Lucide.Layers
+                                            }
+                                            MaxxingIconLabelTab(
+                                                selected = stateFilter == sf,
+                                                onClick = { stateFilter = sf },
+                                                icon = icon,
+                                                label = strings.issueStateFilterLabel(sf)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
                         }
 
                         if ((isLoading || isRefreshing) && items.isNotEmpty()) {
@@ -290,7 +328,7 @@ fun IssuesPullsScreen(
                                 else -> {
                                     LazyColumn(
                                         modifier = Modifier.fillMaxSize(),
-                                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
+                                        contentPadding = PaddingValues(start = 16.dp, top = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding(legacyBottom = 84.dp)),
                                         verticalArrangement = Arrangement.spacedBy(10.dp)
                                     ) {
                                         items(
@@ -324,76 +362,86 @@ fun IssuesPullsScreen(
                         }
                     }
                 }
-                val issuesPillLabel = "${strings.issueFilterPresetLabel(preset)} · ${strings.issueStateFilterLabel(stateFilter)}"
-                val stateQuickIcon = when (stateFilter) {
-                    IssueStateFilter.OPEN -> Lucide.CircleDot
-                    IssueStateFilter.CLOSED -> Lucide.CircleCheck
-                    IssueStateFilter.ALL -> Lucide.Layers
-                }
-                MaxxingDockExpandableHost(
-                    expanded = filterDrawerExpanded,
-                    onDismiss = { filterDrawerExpanded = false },
-                    visible = isTabActive && (!isSinglePane || navigator.currentDestination?.pane != ListDetailPaneScaffoldRole.Detail),
-                    topBar = { compact ->
-                        MaxxingDockThreeSlotBar(
-                            onBack = {
-                                if (filterDrawerExpanded) {
-                                    filterDrawerExpanded = false
-                                } else {
-                                    onBack()
-                                }
-                            },
-                            compact = compact,
-                            centerContent = {
-                                MaxxingDockPillButton(
-                                    label = issuesPillLabel,
-                                    expandable = true,
-                                    expanded = filterDrawerExpanded,
-                                    onClick = { filterDrawerExpanded = !filterDrawerExpanded }
-                                )
-                            },
-                            rightContent = {
-                                MaxxingDockCircleButton(
-                                    icon = stateQuickIcon,
-                                    contentDescription = strings.issueStateFilterLabel(stateFilter),
-                                    onClick = {
-                                        val entries = IssueStateFilter.entries
-                                        val nextIdx = (entries.indexOf(stateFilter) + 1) % entries.size
-                                        stateFilter = entries[nextIdx]
-                                    }
-                                )
-                            }
-                        )
-                    },
-                    expandedTray = {
-                        MaxxingDockConnectedPillGroup(
-                            items = IssueFilterPreset.entries,
-                            selectedPredicate = { preset == it },
-                            labelProvider = { strings.issueFilterPresetLabel(it) },
-                            onSelect = { p ->
-                                preset = p
-                                filterDrawerExpanded = false
-                            }
-                        )
-                        MaxxingDockConnectedPillGroup(
-                            items = IssueStateFilter.entries,
-                            selectedPredicate = { stateFilter == it },
-                            labelProvider = { strings.issueStateFilterLabel(it) },
-                            iconProvider = { sf ->
-                                when (sf) {
-                                    IssueStateFilter.OPEN -> Lucide.CircleDot
-                                    IssueStateFilter.CLOSED -> Lucide.CircleCheck
-                                    IssueStateFilter.ALL -> Lucide.Layers
-                                }
-                            },
-                            onSelect = { sf ->
-                                stateFilter = sf
-                                filterDrawerExpanded = false
-                            },
-                            fillEqualWidth = true
-                        )
+                if (expressiveUiEnabled) {
+                    val issuesPillLabel = "${strings.issueFilterPresetLabel(preset)} · ${strings.issueStateFilterLabel(stateFilter)}"
+                    val stateQuickIcon = when (stateFilter) {
+                        IssueStateFilter.OPEN -> Lucide.CircleDot
+                        IssueStateFilter.CLOSED -> Lucide.CircleCheck
+                        IssueStateFilter.ALL -> Lucide.Layers
                     }
-                )
+                    MaxxingDockExpandableHost(
+                        expanded = filterDrawerExpanded,
+                        onDismiss = { filterDrawerExpanded = false },
+                        visible = isTabActive && (!isSinglePane || navigator.currentDestination?.pane != ListDetailPaneScaffoldRole.Detail),
+                        topBar = { compact ->
+                            MaxxingDockThreeSlotBar(
+                                onBack = {
+                                    if (filterDrawerExpanded) {
+                                        filterDrawerExpanded = false
+                                    } else {
+                                        onBack()
+                                    }
+                                },
+                                compact = compact,
+                                centerContent = {
+                                    MaxxingDockPillButton(
+                                        label = issuesPillLabel,
+                                        expandable = true,
+                                        expanded = filterDrawerExpanded,
+                                        onClick = { filterDrawerExpanded = !filterDrawerExpanded }
+                                    )
+                                },
+                                rightContent = {
+                                    MaxxingDockCircleButton(
+                                        icon = stateQuickIcon,
+                                        contentDescription = strings.issueStateFilterLabel(stateFilter),
+                                        onClick = {
+                                            val entries = IssueStateFilter.entries
+                                            val nextIdx = (entries.indexOf(stateFilter) + 1) % entries.size
+                                            stateFilter = entries[nextIdx]
+                                        }
+                                    )
+                                }
+                            )
+                        },
+                        expandedTray = {
+                            MaxxingDockConnectedPillGroup(
+                                items = IssueFilterPreset.entries,
+                                selectedPredicate = { preset == it },
+                                labelProvider = { strings.issueFilterPresetLabel(it) },
+                                onSelect = { p ->
+                                    preset = p
+                                    filterDrawerExpanded = false
+                                }
+                            )
+                            MaxxingDockConnectedPillGroup(
+                                items = IssueStateFilter.entries,
+                                selectedPredicate = { stateFilter == it },
+                                labelProvider = { strings.issueStateFilterLabel(it) },
+                                iconProvider = { sf ->
+                                    when (sf) {
+                                        IssueStateFilter.OPEN -> Lucide.CircleDot
+                                        IssueStateFilter.CLOSED -> Lucide.CircleCheck
+                                        IssueStateFilter.ALL -> Lucide.Layers
+                                    }
+                                },
+                                onSelect = { sf ->
+                                    stateFilter = sf
+                                    filterDrawerExpanded = false
+                                },
+                                fillEqualWidth = true
+                            )
+                        }
+                    )
+                } else {
+                    Box(
+                        modifier = Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(16.dp)
+                    ) {
+                        accountSwitcherPill()
+                    }
+                }
         }
     }
 

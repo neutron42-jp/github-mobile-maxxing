@@ -371,7 +371,7 @@ private fun HomeDashboardPane(
                 } else {
                     LazyColumn(
                         modifier = Modifier.fillMaxSize(),
-                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding()),
+                        contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = rememberMaxxingDockBottomPadding(legacyBottom = 84.dp)),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
                         calendar?.takeIf { it.weeks.isNotEmpty() }?.let { cal ->
@@ -600,15 +600,25 @@ private fun HomeDashboardPane(
                 }
             }
         }
-            MaxxingHomeBottomDock(
-                unreadCount = unreadCount,
-                onOpenInbox = onNavigateInbox,
-                onOpenIssues = onNavigateIssuesPrs,
-                onOpenRepos = onNavigateRepos,
-                onOpenSettings = onNavigateSettings,
-                visible = showBottomDock,
-                modifier = Modifier.align(Alignment.BottomCenter)
-            )
+            if (LocalExpressiveUiEnabled.current) {
+                MaxxingHomeBottomDock(
+                    unreadCount = unreadCount,
+                    onOpenInbox = onNavigateInbox,
+                    onOpenIssues = onNavigateIssuesPrs,
+                    onOpenRepos = onNavigateRepos,
+                    onOpenSettings = onNavigateSettings,
+                    visible = showBottomDock,
+                    modifier = Modifier.align(Alignment.BottomCenter)
+                )
+            } else {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.BottomCenter)
+                        .padding(16.dp)
+                ) {
+                    accountSwitcherPill()
+                }
+            }
         }
     }
 }

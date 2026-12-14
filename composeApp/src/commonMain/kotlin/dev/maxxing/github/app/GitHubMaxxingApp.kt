@@ -34,6 +34,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -83,6 +84,7 @@ import dev.maxxing.github.app.ui.GistsScreen
 import dev.maxxing.github.app.ui.HomeScreen
 import dev.maxxing.github.app.ui.IssuePullDetailPane
 import dev.maxxing.github.app.ui.IssuesPullsScreen
+import dev.maxxing.github.app.ui.LocalExpressiveUiEnabled
 import dev.maxxing.github.app.ui.ManageAccountsDialog
 import dev.maxxing.github.app.ui.NotificationsScreen
 import dev.maxxing.github.app.ui.RepoDetailScreen
@@ -198,6 +200,7 @@ fun GitHubMaxxingApp(
     val session by container.sessionManager.session.collectAsState()
     val themePrefs by container.sessionManager.themePreferences.collectAsState()
     val notifPrefs by container.sessionManager.notificationPreferences.collectAsState()
+    val experimentalPrefs by container.sessionManager.experimentalPreferences.collectAsState()
 
     val viewerProfile by container.viewerProfile.collectAsState()
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -315,6 +318,9 @@ fun GitHubMaxxingApp(
             fontFamilyOverride = fontFamilyOverride,
             language = themePrefs.language
         ) {
+            CompositionLocalProvider(
+                LocalExpressiveUiEnabled provides experimentalPrefs.expressiveUiEnabled
+            ) {
             val strings = appStrings()
             when {
                 // A secure-storage failure while loading the session (e.g. iOS Keychain before
@@ -361,6 +367,7 @@ fun GitHubMaxxingApp(
                     container = container,
                     onMessage = {}
                 )
+            }
             }
         }
     }
@@ -423,13 +430,15 @@ private fun MainAuthenticatedShell(
     var manageInitialCategory by remember { mutableStateOf(ProviderType.GITHUB) }
     var lastAccountKey by remember { mutableStateOf(resolvedActiveId) }
 
+    val expressiveUiEnabled = LocalExpressiveUiEnabled.current
     var exitingTab by remember { mutableStateOf<ShellDestination?>(null) }
     var lastAnimatedDestination by remember { mutableStateOf(navState.currentDestination) }
     val tabEnterProgress = remember { Animatable(1f) }
-    val isPendingTabEnter = navState.currentDestination != ShellDestination.HOME &&
+    val isPendingTabEnter = expressiveUiEnabled &&
+        navState.currentDestination != ShellDestination.HOME &&
         lastAnimatedDestination != navState.currentDestination
-    LaunchedEffect(navState.currentDestination) {
-        if (navState.currentDestination != ShellDestination.HOME) {
+    LaunchedEffect(navState.currentDestination, expressiveUiEnabled) {
+        if (expressiveUiEnabled && navState.currentDestination != ShellDestination.HOME) {
             tabEnterProgress.snapTo(0f)
             lastAnimatedDestination = navState.currentDestination
             tabEnterProgress.animateTo(
@@ -437,7 +446,7 @@ private fun MainAuthenticatedShell(
                 animationSpec = spring(dampingRatio = 0.92f, stiffness = 480f)
             )
         } else {
-            lastAnimatedDestination = ShellDestination.HOME
+            lastAnimatedDestination = navState.currentDestination
             tabEnterProgress.snapTo(1f)
         }
     }
@@ -581,7 +590,8 @@ private fun MainAuthenticatedShell(
         )
     }
 
-    Scaffold(
+    val shellContent: @Composable () -> Unit = {
+        Scaffold(
             containerColor = MaterialTheme.colorScheme.surface,
             contentWindowInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal),
             snackbarHost = { SnackbarHost(snackbarHostState) }
@@ -654,11 +664,11 @@ private fun MainAuthenticatedShell(
                                 val isReturningHome = !isHomeTab && tabBackState.isTransforming
                                 when {
                                     isExitingTab -> {
-                                        if (exitingTabWasTransforming) {
+                                        if (!expressiveUiEnabled || exitingTabWasTransforming) {
                                             applyPredictiveBackExit(
                                                 visual = exitingTabVisual,
                                                 exitProgress = tabExitAnim.value,
-                                                isTransforming = true,
+                                                isTransforming = exitingTabWasTransforming,
                                                 touchYDeltaPx = exitingTabTouchYDeltaPx
                                             )
                                         } else {
@@ -670,7 +680,7 @@ private fun MainAuthenticatedShell(
                                         }
                                     }
                                     isCurrentTab && exitingTab != null -> {
-                                        if (exitingTabWasTransforming) {
+                                        if (!expressiveUiEnabled || exitingTabWasTransforming) {
                                             applyPredictiveBackBackground(
                                                 visual = exitingTabVisual,
                                                 exitProgress = tabExitAnim.value
@@ -688,7 +698,7 @@ private fun MainAuthenticatedShell(
                                             touchYDeltaPx = tabBackState.touchYDeltaPx
                                         )
                                     }
-                                    isCurrentTab && !isHomeTab && (isPendingTabEnter || tabEnterProgress.value < 0.999f) -> {
+                                    expressiveUiEnabled && isCurrentTab && !isHomeTab && (isPendingTabEnter || tabEnterProgress.value < 0.999f) -> {
                                         val p = if (isPendingTabEnter) 0f else tabEnterProgress.value
                                         resetPredictiveBackTransform(targetAlpha = (0.25f + 0.75f * p).coerceIn(0f, 1f))
                                         translationX = size.width * (1f - p) * 0.24f
@@ -702,7 +712,7 @@ private fun MainAuthenticatedShell(
                                             exitProgress = 0f
                                         )
                                     }
-                                    isHomeCandidate && (isPendingTabEnter || tabEnterProgress.value < 0.999f) -> {
+                                    expressiveUiEnabled && isHomeCandidate && (isPendingTabEnter || tabEnterProgress.value < 0.999f) -> {
                                         val p = if (isPendingTabEnter) 0f else tabEnterProgress.value
                                         resetPredictiveBackTransform(targetAlpha = (1f - 0.35f * p).coerceIn(0f, 1f))
                                         translationX = -size.width * p * 0.12f
@@ -924,6 +934,56 @@ private fun MainAuthenticatedShell(
                 }
             }
         }
+    }
+
+    if (expressiveUiEnabled) {
+        shellContent()
+    } else {
+        NavigationSuiteScaffold(
+            containerColor = MaterialTheme.colorScheme.surface,
+            navigationSuiteItems = {
+                AppDestination.entries.forEach { dest ->
+                    val destLabel = dest.label(strings)
+                    item(
+                        icon = {
+                            if (dest == AppDestination.INBOX && unreadCount > 0) {
+                                BadgedBox(
+                                    badge = {
+                                        Badge {
+                                            Text(if (unreadCount > 99) "99+" else unreadCount.toString())
+                                        }
+                                    }
+                                ) {
+                                    Icon(dest.icon, contentDescription = destLabel)
+                                }
+                            } else {
+                                Icon(dest.icon, contentDescription = destLabel)
+                            }
+                        },
+                        label = {
+                            Text(
+                                text = destLabel,
+                                maxLines = 1,
+                                softWrap = false,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        },
+                        selected = !navState.hasOverlay && navState.currentDestination == dest.shell,
+                        onClick = {
+                            exitingTab = null
+                            val wasSameActiveTab = !navState.hasOverlay && navState.currentDestination == dest.shell
+                            navState = navState.selectBottomDestination(dest.shell)
+                            if (wasSameActiveTab) {
+                                tabResetEpochs = tabResetEpochs + (dest.shell to ((tabResetEpochs[dest.shell] ?: 0) + 1))
+                            }
+                        }
+                    )
+                }
+            }
+        ) {
+            shellContent()
+        }
+    }
 
     if (showManageAccounts) {
         val displayAccounts = if (accounts.isNotEmpty()) accounts else listOfNotNull(activeSession)
