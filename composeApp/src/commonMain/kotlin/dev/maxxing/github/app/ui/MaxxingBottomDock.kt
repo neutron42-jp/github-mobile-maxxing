@@ -81,8 +81,8 @@ import com.composables.icons.lucide.Lucide
 import com.composables.icons.lucide.Settings
 import dev.maxxing.github.ui.i18n.appStrings
 
-/** Controls whether the experimental Material 3 Expressive UI redesign is active. Defaults to false. */
-val LocalExpressiveUiEnabled = compositionLocalOf { false }
+/** Controls whether the experimental Material 3 Expressive UI redesign is active. Defaults to true (opt-out). */
+val LocalExpressiveUiEnabled = compositionLocalOf { true }
 
 // Unified Material 3 Expressive design tokens
 internal val MaxxingDockPrimarySize = 56.dp

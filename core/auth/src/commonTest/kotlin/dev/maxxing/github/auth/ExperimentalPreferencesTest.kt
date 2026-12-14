@@ -10,17 +10,17 @@ class ExperimentalPreferencesTest {
     private val json = TokenStoreJson
 
     @Test
-    fun defaultPreferencesDisableExpressiveUi() {
+    fun defaultPreferencesEnableExpressiveUiOptOut() {
         val prefs = ExperimentalPreferences()
-        assertFalse(prefs.expressiveUiEnabled)
+        assertTrue(prefs.expressiveUiEnabled)
     }
 
     @Test
     fun expressiveUiPreferenceRoundTripsThroughJson() {
-        val enabled = ExperimentalPreferences(expressiveUiEnabled = true)
-        val encoded = json.encodeToString(enabled)
+        val disabled = ExperimentalPreferences(expressiveUiEnabled = false)
+        val encoded = json.encodeToString(disabled)
         val decoded = json.decodeFromString<ExperimentalPreferences>(encoded)
-        assertEquals(enabled, decoded)
-        assertTrue(decoded.expressiveUiEnabled)
+        assertEquals(disabled, decoded)
+        assertFalse(decoded.expressiveUiEnabled)
     }
 }

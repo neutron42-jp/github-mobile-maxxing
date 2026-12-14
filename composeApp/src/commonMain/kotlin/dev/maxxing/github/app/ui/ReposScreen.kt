@@ -276,7 +276,7 @@ internal enum class RepoDetailTab {
 
 internal fun visibleRepoDetailTabs(
     capabilities: ProviderCapabilities = ProviderType.GITHUB.capabilities(),
-    expressiveUiEnabled: Boolean = false
+    expressiveUiEnabled: Boolean = true
 ): List<RepoDetailTab> = RepoDetailTab.entries.filter { tab ->
     when (tab) {
         RepoDetailTab.README -> expressiveUiEnabled

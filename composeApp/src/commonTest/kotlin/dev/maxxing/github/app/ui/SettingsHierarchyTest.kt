@@ -194,7 +194,7 @@ class SettingsHierarchyTest {
         assertEquals("v1.0.89 (abc1234)", appInfo.subtitle)
 
         val experimental = items.first { it.section == SettingsSection.EXPERIMENTAL }
-        assertEquals("Off", experimental.subtitle)
+        assertEquals("1 enabled", experimental.subtitle)
 
         assertEquals(
             "v1.0.89 (abc1234) · Update available: v1.0.90",
@@ -313,15 +313,15 @@ class SettingsHierarchyTest {
 
     @Test
     fun formatExperimentalSummaryReflectsEnabledFeatureCount() {
-        assertEquals("Off", formatExperimentalSummary(ExperimentalPreferences(), EnglishStrings))
-        assertEquals("オフ", formatExperimentalSummary(ExperimentalPreferences(), JapaneseStrings))
+        assertEquals("1 enabled", formatExperimentalSummary(ExperimentalPreferences(), EnglishStrings))
+        assertEquals("1 件オン", formatExperimentalSummary(ExperimentalPreferences(), JapaneseStrings))
         assertEquals(
-            "1 enabled",
-            formatExperimentalSummary(ExperimentalPreferences(expressiveUiEnabled = true), EnglishStrings)
+            "Off",
+            formatExperimentalSummary(ExperimentalPreferences(expressiveUiEnabled = false), EnglishStrings)
         )
         assertEquals(
-            "1 件オン",
-            formatExperimentalSummary(ExperimentalPreferences(expressiveUiEnabled = true), JapaneseStrings)
+            "オフ",
+            formatExperimentalSummary(ExperimentalPreferences(expressiveUiEnabled = false), JapaneseStrings)
         )
     }
 }

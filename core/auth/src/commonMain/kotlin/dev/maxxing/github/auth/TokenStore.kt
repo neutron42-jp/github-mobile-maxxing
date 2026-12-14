@@ -53,7 +53,7 @@ data class UpdatePreferences(
 
 @Serializable
 data class ExperimentalPreferences(
-    val expressiveUiEnabled: Boolean = false
+    val expressiveUiEnabled: Boolean = true
 )
 
 @Serializable
