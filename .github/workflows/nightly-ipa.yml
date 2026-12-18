@@ -20,6 +20,7 @@ jobs:
   nightly-ipa:
     name: Build & Attach Nightly IPA
     runs-on: macos-15
+    timeout-minutes: 35
     if: github.repository == 'neutron42-jp/github-mobile-maxxing'
 
     steps:
